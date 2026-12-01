@@ -1,0 +1,1691 @@
+{
+ "comment": "Online merchants NSI doesn't list (it lists places, not websites): streaming, software, marketplaces, ride and delivery apps, airlines, railways, telecoms, utilities, couriers and transit cards (CC0-1.0). Each names its Wikidata item; the build reads its labels, aliases and official website, and refuses an entry whose labels don't name `brand` (a wrong or reused id). `countries`: where it is sold (`*` everywhere built). Ids were looked up once from the English Wikipedia titles (wbgetentities sites=enwiki) and checked by hand.",
+ "merchants": [
+  {
+   "brand": "Netflix",
+   "wikidata": "Q907311",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "netflix.com"
+   ]
+  },
+  {
+   "brand": "Spotify",
+   "wikidata": "Q689141",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "spotify.com"
+   ]
+  },
+  {
+   "brand": "Disney+",
+   "wikidata": "Q54958752",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "*"
+   ],
+   "names": [
+    "Disney Plus"
+   ]
+  },
+  {
+   "brand": "YouTube",
+   "wikidata": "Q866",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Crave",
+   "wikidata": "Q18643693",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Hulu",
+   "wikidata": "Q1630304",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "HBO Max",
+   "wikidata": "Q65359104",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Paramount+",
+   "wikidata": "Q27903045",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "US",
+    "CA",
+    "AU",
+    "GB",
+    "IT",
+    "FR",
+    "DE"
+   ],
+   "names": [
+    "Paramount Plus"
+   ]
+  },
+  {
+   "brand": "Peacock",
+   "wikidata": "Q67765302",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Deezer",
+   "wikidata": "Q602243",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "FR",
+    "DE",
+    "IT",
+    "GB",
+    "LU"
+   ]
+  },
+  {
+   "brand": "DAZN",
+   "wikidata": "Q30133334",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "DE",
+    "IT",
+    "CA",
+    "FR",
+    "GB"
+   ]
+  },
+  {
+   "brand": "Foxtel",
+   "wikidata": "Q1976628",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "Apple",
+   "wikidata": "Q312",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "apple.com",
+    "itunes.com"
+   ],
+   "names": [
+    "Apple Services",
+    "iTunes"
+   ]
+  },
+  {
+   "brand": "Microsoft",
+   "wikidata": "Q2283",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "microsoft.com",
+    "xbox.com"
+   ],
+   "names": [
+    "Microsoft Store",
+    "Xbox"
+   ]
+  },
+  {
+   "brand": "Steam",
+   "wikidata": "Q337535",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ],
+   "names": [
+    "Steam Games",
+    "Steampowered"
+   ]
+  },
+  {
+   "brand": "PlayStation",
+   "wikidata": "Q719629",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ],
+   "names": [
+    "Sony PlayStation",
+    "PlayStation Store"
+   ]
+  },
+  {
+   "brand": "Nintendo",
+   "wikidata": "Q8093",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Adobe",
+   "wikidata": "Q11463",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Dropbox",
+   "wikidata": "Q142539",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "OpenAI",
+   "wikidata": "Q21708200",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "openai.com"
+   ],
+   "names": [
+    "ChatGPT"
+   ]
+  },
+  {
+   "brand": "Anthropic",
+   "wikidata": "Q116758847",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "anthropic.com",
+    "claude.ai"
+   ],
+   "names": [
+    "Claude.ai"
+   ]
+  },
+  {
+   "brand": "Zoom",
+   "wikidata": "Q17460900",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Canva",
+   "wikidata": "Q23498528",
+   "kinds": [
+    "software"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Amazon",
+   "wikidata": "Q3884",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "amazon.com",
+    "amazon.ca",
+    "amazon.co.uk",
+    "amazon.de",
+    "amazon.fr",
+    "amazon.it",
+    "amazon.com.au"
+   ],
+   "names": [
+    "Amazon.com",
+    "Amazon Marketplace",
+    "Amazon Prime",
+    "AMZN Mktp"
+   ]
+  },
+  {
+   "brand": "eBay",
+   "wikidata": "Q58024",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Etsy",
+   "wikidata": "Q1353939",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "AliExpress",
+   "wikidata": "Q29904317",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Temu",
+   "wikidata": "Q114258161",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Shein",
+   "wikidata": "Q107377209",
+   "kinds": [
+    "clothes"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Zalando",
+   "wikidata": "Q136570",
+   "kinds": [
+    "clothes"
+   ],
+   "countries": [
+    "DE",
+    "IT",
+    "FR",
+    "LU",
+    "GB"
+   ]
+  },
+  {
+   "brand": "Vinted",
+   "wikidata": "Q11935495",
+   "kinds": [
+    "second-hand"
+   ],
+   "countries": [
+    "FR",
+    "DE",
+    "IT",
+    "GB",
+    "LU"
+   ]
+  },
+  {
+   "brand": "Leboncoin",
+   "wikidata": "Q3228701",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "brand": "Otto",
+   "wikidata": "Q466688",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "brand": "Cdiscount",
+   "wikidata": "Q2943530",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "brand": "Trade Me",
+   "wikidata": "Q7831908",
+   "kinds": [
+    "marketplace"
+   ],
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "brand": "Wayfair",
+   "wikidata": "Q3540193",
+   "kinds": [
+    "furniture"
+   ],
+   "countries": [
+    "US",
+    "CA",
+    "GB",
+    "DE"
+   ]
+  },
+  {
+   "brand": "Uber",
+   "wikidata": "Q780442",
+   "kinds": [
+    "taxi"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "uber.com"
+   ],
+   "names": [
+    "Uber Trip",
+    "Uber BV"
+   ]
+  },
+  {
+   "brand": "Lyft",
+   "wikidata": "Q17077936",
+   "kinds": [
+    "taxi"
+   ],
+   "countries": [
+    "US",
+    "CA"
+   ]
+  },
+  {
+   "brand": "Bolt",
+   "wikidata": "Q20529164",
+   "kinds": [
+    "taxi"
+   ],
+   "countries": [
+    "GB",
+    "DE",
+    "FR",
+    "IT",
+    "AU",
+    "NZ"
+   ]
+  },
+  {
+   "brand": "Uber Eats",
+   "wikidata": "Q21462723",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "*"
+   ],
+   "names": [
+    "UberEats"
+   ]
+  },
+  {
+   "brand": "DoorDash",
+   "wikidata": "Q20714323",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "US",
+    "CA",
+    "AU",
+    "NZ",
+    "DE"
+   ],
+   "names": [
+    "Doordash Dashpass"
+   ]
+  },
+  {
+   "brand": "Deliveroo",
+   "wikidata": "Q22000919",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "GB",
+    "FR",
+    "IT"
+   ]
+  },
+  {
+   "brand": "Just Eat",
+   "wikidata": "Q6315697",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "GB",
+    "IT",
+    "FR"
+   ]
+  },
+  {
+   "brand": "SkipTheDishes",
+   "wikidata": "Q48988145",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "CA"
+   ],
+   "names": [
+    "Skip The Dishes"
+   ]
+  },
+  {
+   "brand": "Grubhub",
+   "wikidata": "Q17019647",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Menulog",
+   "wikidata": "Q18166053",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "AU",
+    "NZ"
+   ]
+  },
+  {
+   "brand": "Glovo",
+   "wikidata": "Q30899488",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "brand": "Instacart",
+   "wikidata": "Q22909236",
+   "kinds": [
+    "food-delivery"
+   ],
+   "countries": [
+    "US",
+    "CA"
+   ]
+  },
+  {
+   "brand": "Airbnb",
+   "wikidata": "Q63327",
+   "kinds": [
+    "hotel"
+   ],
+   "countries": [
+    "*"
+   ],
+   "domains": [
+    "airbnb.com"
+   ]
+  },
+  {
+   "brand": "Booking.com",
+   "wikidata": "Q4035313",
+   "kinds": [
+    "hotel"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Expedia",
+   "wikidata": "Q1418432",
+   "kinds": [
+    "travel-agency"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Hotels.com",
+   "wikidata": "Q3068067",
+   "kinds": [
+    "hotel"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Vrbo",
+   "wikidata": "Q17091141",
+   "kinds": [
+    "hotel"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Air Canada",
+   "wikidata": "Q185339",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "WestJet",
+   "wikidata": "Q1059770",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Porter Airlines",
+   "wikidata": "Q1811473",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "CA",
+    "US"
+   ]
+  },
+  {
+   "brand": "Delta Air Lines",
+   "wikidata": "Q188920",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "United Airlines",
+   "wikidata": "Q174769",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "American Airlines",
+   "wikidata": "Q32396",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Southwest Airlines",
+   "wikidata": "Q503308",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "JetBlue",
+   "wikidata": "Q161086",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Alaska Airlines",
+   "wikidata": "Q822614",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "US",
+    "CA"
+   ]
+  },
+  {
+   "brand": "Qantas",
+   "wikidata": "Q32491",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Virgin Australia",
+   "wikidata": "Q727074",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "AU",
+    "NZ"
+   ]
+  },
+  {
+   "brand": "Jetstar",
+   "wikidata": "Q767627",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "AU",
+    "NZ"
+   ]
+  },
+  {
+   "brand": "Air New Zealand",
+   "wikidata": "Q204296",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "British Airways",
+   "wikidata": "Q8766",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "easyJet",
+   "wikidata": "Q191551",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "GB",
+    "FR",
+    "IT",
+    "DE",
+    "LU"
+   ]
+  },
+  {
+   "brand": "Ryanair",
+   "wikidata": "Q170614",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "GB",
+    "FR",
+    "IT",
+    "DE",
+    "LU"
+   ]
+  },
+  {
+   "brand": "Lufthansa",
+   "wikidata": "Q9325",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Eurowings",
+   "wikidata": "Q168836",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "DE",
+    "IT",
+    "FR",
+    "GB",
+    "LU"
+   ]
+  },
+  {
+   "brand": "Air France",
+   "wikidata": "Q131005",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "ITA Airways",
+   "wikidata": "Q108251249",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "IT",
+    "FR",
+    "DE",
+    "LU",
+    "GB"
+   ]
+  },
+  {
+   "brand": "Luxair",
+   "wikidata": "Q726813",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "LU",
+    "FR",
+    "DE",
+    "IT",
+    "GB"
+   ]
+  },
+  {
+   "brand": "Wizz Air",
+   "wikidata": "Q335147",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "GB",
+    "IT",
+    "DE",
+    "FR",
+    "LU"
+   ]
+  },
+  {
+   "brand": "KLM",
+   "wikidata": "Q181912",
+   "kinds": [
+    "airline"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Via Rail",
+   "wikidata": "Q876720",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Amtrak",
+   "wikidata": "Q23239",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "SNCF",
+   "wikidata": "Q13646",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "FR",
+    "LU"
+   ]
+  },
+  {
+   "brand": "Deutsche Bahn",
+   "wikidata": "Q9322",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "DE",
+    "LU"
+   ]
+  },
+  {
+   "brand": "Trenitalia",
+   "wikidata": "Q286650",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "brand": "CFL",
+   "wikidata": "Q525359",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "LU"
+   ]
+  },
+  {
+   "brand": "Eurostar",
+   "wikidata": "Q156013",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "GB",
+    "FR"
+   ]
+  },
+  {
+   "brand": "Trainline",
+   "wikidata": "Q7783585",
+   "kinds": [
+    "train"
+   ],
+   "countries": [
+    "GB",
+    "FR",
+    "IT"
+   ]
+  },
+  {
+   "brand": "Rogers",
+   "wikidata": "Q165684",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Bell",
+   "wikidata": "Q815694",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Telus",
+   "wikidata": "Q16103480",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Koodo",
+   "wikidata": "Q6430529",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Freedom Mobile",
+   "wikidata": "Q8023931",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Vidéotron",
+   "wikidata": "Q2396830",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Verizon",
+   "wikidata": "Q467752",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "AT&T",
+   "wikidata": "Q35476",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "T-Mobile",
+   "wikidata": "Q3511885",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Xfinity",
+   "wikidata": "Q5151002",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Telstra",
+   "wikidata": "Q721162",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "Optus",
+   "wikidata": "Q865038",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "Vodafone",
+   "wikidata": "Q122141",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "GB",
+    "DE",
+    "IT",
+    "AU"
+   ]
+  },
+  {
+   "brand": "Spark",
+   "wikidata": "Q1549526",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "brand": "One NZ",
+   "wikidata": "Q7939291",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "brand": "BT",
+   "wikidata": "Q593786",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "brand": "Virgin Media",
+   "wikidata": "Q1199764",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "brand": "SFR",
+   "wikidata": "Q218765",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "brand": "Bouygues Telecom",
+   "wikidata": "Q581438",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "brand": "Free",
+   "wikidata": "Q2467627",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "brand": "WindTre",
+   "wikidata": "Q28119223",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "brand": "Iliad",
+   "wikidata": "Q55433734",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "brand": "Telekom",
+   "wikidata": "Q9396",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "brand": "POST Luxembourg",
+   "wikidata": "Q1570910",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "LU"
+   ]
+  },
+  {
+   "brand": "Hydro-Québec",
+   "wikidata": "Q167840",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "BC Hydro",
+   "wikidata": "Q795720",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Hydro One",
+   "wikidata": "Q3143709",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Enbridge",
+   "wikidata": "Q1339966",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "FortisBC",
+   "wikidata": "Q5472663",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "PG&E",
+   "wikidata": "Q1815011",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Con Edison",
+   "wikidata": "Q1127536",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "Duke Energy",
+   "wikidata": "Q1264404",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "SCE",
+   "wikidata": "Q1706317",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "AGL",
+   "wikidata": "Q292374",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "Origin Energy",
+   "wikidata": "Q847931",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "EnergyAustralia",
+   "wikidata": "Q5376876",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "Genesis Energy",
+   "wikidata": "Q5532825",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "brand": "Mercury",
+   "wikidata": "Q6818611",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "brand": "Contact Energy",
+   "wikidata": "Q1128439",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "brand": "British Gas",
+   "wikidata": "Q2925725",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "brand": "Octopus Energy",
+   "wikidata": "Q63242134",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "GB",
+    "DE",
+    "FR",
+    "IT",
+    "AU",
+    "NZ"
+   ]
+  },
+  {
+   "brand": "E.ON",
+   "wikidata": "Q270223",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "DE",
+    "GB",
+    "IT"
+   ]
+  },
+  {
+   "brand": "Électricité de France",
+   "wikidata": "Q274591",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "FR",
+    "GB"
+   ],
+   "names": [
+    "EDF"
+   ]
+  },
+  {
+   "brand": "Engie",
+   "wikidata": "Q13416787",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "FR",
+    "LU"
+   ]
+  },
+  {
+   "brand": "Enel",
+   "wikidata": "Q651222",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "brand": "Vattenfall",
+   "wikidata": "Q157675",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "brand": "EnBW",
+   "wikidata": "Q644304",
+   "kinds": [
+    "utility"
+   ],
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "brand": "Canada Post",
+   "wikidata": "Q1032001",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "USPS",
+   "wikidata": "Q668687",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "US"
+   ]
+  },
+  {
+   "brand": "UPS",
+   "wikidata": "Q155026",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "FedEx",
+   "wikidata": "Q459477",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "DHL",
+   "wikidata": "Q489815",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "*"
+   ]
+  },
+  {
+   "brand": "Australia Post",
+   "wikidata": "Q1142936",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "Royal Mail",
+   "wikidata": "Q638098",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "brand": "La Poste",
+   "wikidata": "Q373724",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "brand": "Poste Italiane",
+   "wikidata": "Q495026",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "IT"
+   ]
+  },
+  {
+   "brand": "TfL",
+   "wikidata": "Q682520",
+   "kinds": [
+    "transit"
+   ],
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "brand": "Presto",
+   "wikidata": "Q2940471",
+   "kinds": [
+    "transit"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "TransLink",
+   "wikidata": "Q1142140",
+   "kinds": [
+    "transit"
+   ],
+   "countries": [
+    "CA"
+   ]
+  },
+  {
+   "brand": "Opal",
+   "wikidata": "Q7095552",
+   "kinds": [
+    "transit"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "RATP",
+   "wikidata": "Q643290",
+   "kinds": [
+    "transit"
+   ],
+   "countries": [
+    "FR"
+   ]
+  },
+  {
+   "brand": "BVG",
+   "wikidata": "Q99633",
+   "kinds": [
+    "transit"
+   ],
+   "countries": [
+    "DE"
+   ]
+  },
+  {
+   "brand": "NZ Post",
+   "wikidata": "Q1144511",
+   "kinds": [
+    "post"
+   ],
+   "countries": [
+    "NZ"
+   ]
+  },
+  {
+   "brand": "EE",
+   "wikidata": "Q5322942",
+   "kinds": [
+    "telecom"
+   ],
+   "countries": [
+    "GB"
+   ]
+  },
+  {
+   "brand": "Free Now",
+   "wikidata": "Q48781517",
+   "kinds": [
+    "taxi"
+   ],
+   "countries": [
+    "DE",
+    "GB",
+    "FR",
+    "IT"
+   ]
+  },
+  {
+   "brand": "Stan",
+   "wikidata": "Q18643770",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "AU"
+   ]
+  },
+  {
+   "brand": "Canal+",
+   "wikidata": "Q1032540",
+   "kinds": [
+    "streaming"
+   ],
+   "countries": [
+    "FR",
+    "LU"
+   ]
+  }
+ ]
+}

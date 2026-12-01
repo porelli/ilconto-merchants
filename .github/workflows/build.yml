@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Build
+
+# The weekly merchant packs (Il Conto's merchant pack design §11, ADR-0001
+# of this repository):
+#
+# - checks (every push and pull request, no secrets): typecheck, the tests,
+#   the pinned Il Conto's checker and matcher built from its pinned commit
+#   (ilconto-pin.json) and given to the tests as ILCONTO_BIN.
+# - publish (Sunday night UTC, or by hand, on main only): the whole run
+#   (scripts/build.sh): fetch NSI's pinned release, Wikidata and the MCC
+#   list; build one pack per country; Il Conto's checker and the golden
+#   sets; the change guard against the published release; sign index.json
+#   with MERCHANTS_MINISIGN_KEY; publish to GitHub Pages and tag. A pack the
+#   guard holds back keeps its published version, and the run opens an
+#   issue with the diff; a maintainer reruns it by hand with
+#   `accept_large_change` once the change is understood.
+#
+# The signing key is read only by the publish job, which runs only on main
+# and never for a pull request, in the `publish` environment (give it
+# required reviewers, so a run nobody approved can't sign). Outside
+# collaborators' workflow runs need approval (Settings, Actions: "Require
+# approval for all outside collaborators"), as Il Conto's docs/releases.md
+# asks of repositories on self-hosted runners.
+#
+# Variables (Settings, Secrets and variables, Actions):
+# - ILCONTO_RUNNER: the runs-on labels as JSON, as Il Conto's workflows
+#   read it (default ubuntu-latest);
+# - ILCONTO_REPOSITORY: Il Conto's repository (owner/name), whose pinned
+#   commit builds the checker;
+# - MERCHANTS_SITE_URL: the Pages site's https URL (the published release
+#   read back as the previous one, the packs' `ilconto` source, and the
+#   User-Agent's contact URL).
+# Secrets: MERCHANTS_MINISIGN_KEY (the minisign secret key file's text) and
+# MERCHANTS_MINISIGN_PASSWORD.
+#
+# Actions are pinned to commits, as Il Conto's workflows pin them.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '10 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      accept_large_change:
+        description: Publish packs the change guard held back (more than 5% of merchants lost or 15% changed)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ${{ vars.ILCONTO_RUNNER && fromJSON(vars.ILCONTO_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Il Conto's pinned commit
+        id: pin
+        run: echo "commit=$(jq -r .commit ilconto-pin.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.ILCONTO_REPOSITORY }}
+          ref: ${{ steps.pin.outputs.commit }}
+          path: .cache/ilconto-checkout
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: .cache/ilconto-checkout
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: minisign (the tests check signatures with it too)
+        run: sudo apt-get update && sudo apt-get install -y minisign
+      - name: Il Conto's checker, from the pinned commit
+        run: echo "ILCONTO_BIN=$(ILCONTO_REPO=.cache/ilconto-checkout scripts/ilconto-bin.sh)" >> "$GITHUB_ENV"
+      - run: npm run typecheck
+      - run: npm test
+
+  publish:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ${{ vars.ILCONTO_RUNNER && fromJSON(vars.ILCONTO_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    environment: publish
+    permissions:
+      contents: write
+      issues: write
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Il Conto's pinned commit
+        id: pin
+        run: echo "commit=$(jq -r .commit ilconto-pin.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.ILCONTO_REPOSITORY }}
+          ref: ${{ steps.pin.outputs.commit }}
+          path: .cache/ilconto-checkout
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: .cache/ilconto-checkout
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: The published release, checked against the public key
+        env:
+          SITE: ${{ vars.MERCHANTS_SITE_URL }}
+        run: scripts/fetch-previous.sh "$SITE" previous
+      - name: Build, test and sign
+        id: build
+        env:
+          MERCHANTS_MINISIGN_KEY: ${{ secrets.MERCHANTS_MINISIGN_KEY }}
+          MERCHANTS_MINISIGN_PASSWORD: ${{ secrets.MERCHANTS_MINISIGN_PASSWORD }}
+          MERCHANTS_REPOSITORY_URL: ${{ vars.MERCHANTS_SITE_URL }}
+          MERCHANTS_CONTACT_URL: ${{ github.server_url }}/${{ github.repository }}
+          ACCEPT: ${{ inputs.accept_large_change && '--accept-large-change' || '' }}
+        run: |
+          export ILCONTO_BIN=$(ILCONTO_REPO=.cache/ilconto-checkout scripts/ilconto-bin.sh)
+          set +e
+          scripts/build.sh --out release --previous previous $ACCEPT
+          code=$?
+          set -e
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 0: ready; 3: ready, with packs held back (their published version kept).
+          [ "$code" = 0 ] || [ "$code" = 3 ]
+      - name: The release Il Conto will read
+        run: node src/main.ts verify release minisign.pub
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: release
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Tag the release
+        run: |
+          tag="release-$(date -u +%Y-%m-%d)"
+          git tag "$tag" && git push origin "$tag" || echo "$tag exists"
+      - name: An issue for packs the guard held back
+        if: steps.build.outputs.code == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Merchant packs held back by the change guard ($(date -u +%Y-%m-%d))" --body-file release/report.md

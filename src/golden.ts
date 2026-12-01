@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The golden sets (design §11.4, ADR-0008): golden/<cc>.jsonl, one object
+// a line, synthetic descriptions written by hand in the styles banks print,
+// never a real statement line:
+//
+//   {"line": "WAL-MART #3051", "merchant": "walmart-q483551", "kind": "supermarket"}
+//   {"line": "COOP 1234", "kind": "supermarket"}              the kind alone (several shops share the name)
+//   {"line": "TARGET SAVINGS TRANSFER", "none": true}           must not match
+//   {"line": "...", "card": false, ...}                         not a card line (short names never match)
+//
+// Every line goes through the pinned Il Conto's matcher. A run fails when
+// any `none` line matches, or when the share of expected lines matched
+// falls below the previous release's.
+
+import fs from 'node:fs';
+
+import { type Matched, match } from './ilconto.ts';
+
+export interface GoldenLine {
+  line: string;
+  merchant?: string;
+  kind?: string;
+  none?: boolean;
+  card?: boolean;
+  note?: string;
+}
+
+export function readGolden(file: string): GoldenLine[] {
+  if (!fs.existsSync(file)) return [];
+  const out: GoldenLine[] = [];
+  for (const [i, raw] of fs.readFileSync(file, 'utf8').split('\n').entries()) {
+    if (raw.trim() === '') continue;
+    const line = JSON.parse(raw) as GoldenLine;
+    const where = `${file}:${i + 1}`;
+    if (typeof line.line !== 'string' || line.line.trim() === '') throw new Error(`${where}: no line`);
+    if (line.none === true && (line.merchant !== undefined || line.kind !== undefined)) throw new Error(`${where}: a none line expects nothing`);
+    if (line.none !== true && line.merchant === undefined && line.kind === undefined) throw new Error(`${where}: expects neither a merchant, a kind nor none`);
+    out.push(line);
+  }
+  return out;
+}
+
+export interface GoldenResult {
+  expected: number;
+  matched: number;
+  share: number;
+  /** `none` lines that matched: each fails the build. */
+  falseMatches: { line: string; found: string }[];
+  misses: { line: string; want: string; got: string }[];
+}
+
+const said = (m: Matched): string =>
+  m.found === null ? `nothing (cleaned: ${m.cleaned})` : `${m.found.merchant_id ?? m.found.brand ?? '-'} ${m.found.kind ?? '-'} (${m.found.tier})`;
+
+/** Whether the answer is what the line expects. */
+export function meets(want: GoldenLine, got: Matched): boolean {
+  if (want.none === true) return got.found === null;
+  if (got.found === null) return false;
+  if (want.merchant !== undefined && got.found.merchant_id !== want.merchant) return false;
+  if (want.merchant === undefined && got.found.merchant_id !== null) return false;
+  return want.kind === undefined || got.found.kind === want.kind;
+}
+
+/** Scores `answers` (in `lines`' order) against `lines`. */
+export function score(lines: GoldenLine[], answers: Matched[]): GoldenResult {
+  const result: GoldenResult = { expected: 0, matched: 0, share: 1, falseMatches: [], misses: [] };
+  lines.forEach((want, i) => {
+    const got = answers[i];
+    if (got === undefined) throw new Error(`no answer for ${want.line}`);
+    if (want.none === true) {
+      if (!meets(want, got)) result.falseMatches.push({ line: want.line, found: said(got) });
+      return;
+    }
+    result.expected += 1;
+    if (meets(want, got)) result.matched += 1;
+    else result.misses.push({ line: want.line, want: `${want.merchant ?? '(kind only)'} ${want.kind ?? ''}`.trim(), got: said(got) });
+  });
+  result.share = result.expected === 0 ? 1 : result.matched / result.expected;
+  return result;
+}
+
+/** Runs `lines` through the matcher on `pack` (card and other lines apart) and scores them. */
+export function runGolden(bin: string, pack: string, lines: GoldenLine[]): GoldenResult {
+  const card = lines.map((l, i) => [l, i] as const).filter(([l]) => l.card !== false);
+  const other = lines.map((l, i) => [l, i] as const).filter(([l]) => l.card === false);
+  const answers: Matched[] = new Array(lines.length);
+  for (const [set, isCard] of [[card, true], [other, false]] as const) {
+    const got = match(bin, pack, set.map(([l]) => l.line), isCard);
+    set.forEach(([, i], j) => {
+      const answer = got[j];
+      if (answer !== undefined) answers[i] = answer;
+    });
+  }
+  return score(lines, answers);
+}

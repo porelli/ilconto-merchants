@@ -1,0 +1,112 @@
+{
+ "comment": "Corrections to what NSI and Wikidata say (CC0-1.0), keyed by Wikidata item (Q...) or NSI id (nsi:<id>), each with why. `drop` leaves the brand out (of `countries`, or everywhere); `kinds` replaces its kinds (the first is the main one); `short` overrides the builder's call; `add_names`, `drop_names` and `add_domains` adjust what banks print. Resolve name collisions here.",
+ "merchants": {
+  "Q62606411": {
+   "merge_into": "Q483551",
+   "why": "Walmart's fuel stations are Walmart: one payee, not two Walmarts that cancel each other out"
+  },
+  "Q13610282": {
+   "drop": true,
+   "countries": [
+    "CA",
+    "US",
+    "AU",
+    "NZ",
+    "GB"
+   ],
+   "why": "Metro AG (cash and carry, fuel) isn't in these countries through NSI's worldwide fuel entry; in Canada METRO is Metro Inc.'s supermarkets"
+  },
+  "Q3439663": {
+   "merge_into": "Q165684",
+   "why": "Rogers' shops are Rogers Communications"
+  },
+  "Q165858": {
+   "merge_into": "Q16103480",
+   "why": "Telus' shops are Telus"
+  },
+  "Q2894594": {
+   "merge_into": "Q815694",
+   "why": "Bell's shops are Bell Canada"
+  },
+  "Q919641": {
+   "merge_into": "Q467752",
+   "why": "Verizon Wireless' shops are Verizon"
+  },
+  "Q298594": {
+   "merge_into": "Q35476",
+   "why": "AT&T Mobility's shops are AT&T"
+  },
+  "Q57450576": {
+   "merge_into": "Q701755",
+   "why": "EDEKA Getränkemarkt is Edeka's drinks market"
+  },
+  "Q111972226": {
+   "merge_into": "Q752941",
+   "why": "Taco Bell Cantina is Taco Bell"
+  },
+  "Q98456772": {
+   "merge_into": "Q487494",
+   "why": "Tesco Express and Tesco Metro are Tesco"
+  },
+  "Q136412253": {
+   "drop_names": [
+    "Spark"
+   ],
+   "why": "Spark by Hilton isn't printed as SPARK: in New Zealand that is Spark New Zealand"
+  },
+  "Q5254663": {
+   "drop_names": [
+    "Delta"
+   ],
+   "why": "DELTA on a card line is Delta Air Lines; the hotels print Delta Hotels"
+  },
+  "Q7771029": {
+   "drop_names": [
+    "United Parcel Service",
+    "UPS"
+   ],
+   "why": "The UPS Store's own name, not the courier's"
+  },
+  "Q274591": {
+   "brand": "EDF",
+   "why": "What French bills and statements call it"
+  },
+  "Q1046951": {
+   "kinds": [
+    "department-store",
+    "supermarket"
+   ],
+   "why": "Target is first a department store"
+  },
+  "Q483551": {
+   "add_names": [
+    "Wal-Mart"
+   ],
+   "why": "How many card lines print it (WAL-MART #3051); Il Conto matches the letters without spaces only for the whole line"
+  },
+  "Q1570910": {
+   "add_names": [
+    "POST"
+   ],
+   "countries": [
+    "LU"
+   ],
+   "why": "In Luxembourg, POST on a card line is POST Luxembourg (post, telephone and internet)"
+  },
+  "Q16644311": {
+   "drop": true,
+   "countries": [
+    "FR"
+   ],
+   "why": "Riu Paris cleans to RIU (the hotels) once PARIS is cut as a place; a small brand isn't worth losing PARIS from France's places"
+  },
+  "Q259340": {
+   "kinds": [
+    "convenience",
+    "fuel",
+    "ev-charging"
+   ],
+   "why": "7-Eleven is first a convenience store (NSI files its forecourts as fuel)"
+  }
+ }
+}

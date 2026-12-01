@@ -1,0 +1,28 @@
+{
+  "comment": "Prefixes card lines start with (CC0-1.0). A `processor` is cut off and named in the reason (\"paid through Square\"); a `merchant` prefix is the merchant itself, named by its Wikidata item, and kept only in the packs that have that merchant. `countries`: where it is used (all by default). Prefixes as banks print them; Il Conto's matcher folds case, spaces and the `*`.",
+  "processors": [
+    { "prefix": "SQ *", "name": "Square", "role": "processor" },
+    { "prefix": "TST*", "name": "Toast", "role": "processor" },
+    { "prefix": "SP", "name": "Shopify", "role": "processor" },
+    { "prefix": "PAYPAL *", "name": "PayPal", "role": "processor" },
+    { "prefix": "PAYPAL", "name": "PayPal", "role": "processor" },
+    { "prefix": "PP*", "name": "PayPal", "role": "processor" },
+    { "prefix": "ZETTLE *", "name": "Zettle", "role": "processor" },
+    { "prefix": "IZ *", "name": "Zettle", "role": "processor" },
+    { "prefix": "SUMUP *", "name": "SumUp", "role": "processor" },
+    { "prefix": "GOOGLE *", "name": "Google", "role": "processor" },
+    { "prefix": "PADDLE.NET*", "name": "Paddle", "role": "processor" },
+    { "prefix": "FS *", "name": "FastSpring", "role": "processor" },
+    { "prefix": "EB *", "name": "Eventbrite", "role": "processor" },
+    { "prefix": "TM *", "name": "Ticketmaster", "role": "processor" },
+    { "prefix": "NYX*", "name": "Nayax", "role": "processor" },
+    { "prefix": "PAYCONIQ", "name": "Payconiq", "role": "processor", "countries": ["LU"] },
+    { "prefix": "APPLE.COM/BILL", "wikidata": "Q312", "role": "merchant" },
+    { "prefix": "APL*", "wikidata": "Q312", "role": "merchant" },
+    { "prefix": "AMZN MKTP", "wikidata": "Q3884", "role": "merchant" },
+    { "prefix": "AMZN DIGITAL", "wikidata": "Q3884", "role": "merchant" },
+    { "prefix": "AMAZON MKTPL", "wikidata": "Q3884", "role": "merchant" },
+    { "prefix": "AMZN", "wikidata": "Q3884", "role": "merchant" },
+    { "prefix": "MSFT *", "wikidata": "Q2283", "role": "merchant" }
+  ]
+}
