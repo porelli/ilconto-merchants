@@ -33,13 +33,28 @@ export interface Matched {
   };
 }
 
-/** `ilconto merchants match --json <pack> <lines>`, each line's answer in order. */
-export function match(bin: string, pack: string, lines: string[], card: boolean): Matched[] {
+/** A line as an import gives it: the description, and if known the bank's merchant category code and the transaction type (an OFX `TRNTYPE`, a CAMT code). */
+export interface MatchInput {
+  description: string;
+  mcc?: string;
+  kind?: string;
+}
+
+/**
+ * `ilconto merchants match --json <pack> <lines>`, each line's answer in
+ * order. The lines go as JSON objects (Il Conto 36d89a1 on): a line's own
+ * `kind` decides whether it is a card line, else `card` does.
+ */
+export function match(bin: string, pack: string, lines: (string | MatchInput)[], card: boolean): Matched[] {
   if (lines.length === 0) return [];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ilconto-merchants-'));
   try {
-    const file = path.join(dir, 'lines.txt');
-    fs.writeFileSync(file, `${lines.join('\n')}\n`);
+    const file = path.join(dir, 'lines.jsonl');
+    const objects = lines.map((l) => {
+      const { description, mcc, kind } = typeof l === 'string' ? { description: l } : l;
+      return JSON.stringify({ description, mcc, kind });
+    });
+    fs.writeFileSync(file, `${objects.join('\n')}\n`);
     const args = ['merchants', 'match', '--json', ...(card ? [] : ['--not-card']), pack, file];
     const out = execFileSync(bin, args, { encoding: 'utf8', env: isolated(), maxBuffer: 64 * 1024 * 1024 });
     const answers = out.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l) as Matched);

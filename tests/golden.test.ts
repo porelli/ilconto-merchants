@@ -34,6 +34,8 @@ test('the score counts expected lines and false matches apart', () => {
   ];
   const r = score(lines, [found('a', 'k'), nothing, found('x', 'k')]);
   assert.deepEqual([r.expected, r.matched, r.share, r.falseMatches.length, r.misses.length], [2, 1, 0.5, 1, 1]);
+  const coded = score([{ line: 'C', mcc: '5411', type: 'POS', kind: 'k' }], [nothing]);
+  assert.equal(coded.misses[0]?.line, 'C [MCC 5411] [POS]', 'a miss shows its code and type');
 });
 
 test('golden files are read strictly', () => {
@@ -44,6 +46,14 @@ test('golden files are read strictly', () => {
     assert.throws(() => readGolden(file), /expects nothing/);
     fs.writeFileSync(file, '{"line": "X"}\n');
     assert.throws(() => readGolden(file), /expects neither/);
+    fs.writeFileSync(file, '{"line": "X", "mcc": "541", "kind": "k"}\n');
+    assert.throws(() => readGolden(file), /four digits/);
+    fs.writeFileSync(file, '{"line": "X", "type": " ", "kind": "k"}\n');
+    assert.throws(() => readGolden(file), /empty type/);
+    fs.writeFileSync(file, '{"line": "X", "type": "XFER", "card": false, "none": true}\n');
+    assert.throws(() => readGolden(file), /no card/);
+    fs.writeFileSync(file, '{"line": "X", "mcc": "5411", "type": "POS", "kind": "k"}\n');
+    assert.deepEqual(readGolden(file), [{ line: 'X', mcc: '5411', type: 'POS', kind: 'k' }]);
     assert.deepEqual(readGolden(path.join(dir, 'missing.jsonl')), []);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

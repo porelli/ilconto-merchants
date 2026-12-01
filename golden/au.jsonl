@@ -27,3 +27,7 @@
 {"line": "SALARY ACME PTY LTD", "none": true, "card": false}
 {"line": "INTEREST CREDIT", "none": true, "card": false}
 {"line": "ACCOUNT FEE", "none": true}
+{"line": "EFTPOS CORNER FRESH GROCER 0042 BALLARAT VIC", "mcc": "5411", "kind": "supermarket"}
+{"line": "VISA PURCHASE THE GUMTREE BISTRO HOBART TAS", "mcc": "5812", "kind": "restaurant"}
+{"line": "BIG W 0123 CANBERRA ACT", "mcc": "5945", "merchant": "big-w-q4906646", "kind": "toys"}
+{"line": "ATM WDL KANGA CREEK ROAD 0042", "mcc": "6011", "none": true}

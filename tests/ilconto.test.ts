@@ -23,6 +23,14 @@ function binary(): string | undefined {
   return fs.existsSync(cached) ? cached : undefined;
 }
 const bin = binary();
+
+test('the pin names the script that moves it', () => {
+  const pin = JSON.parse(fs.readFileSync(path.join(ROOT, 'ilconto-pin.json'), 'utf8')) as { comment: string; commit: string };
+  assert.match(pin.commit, /^[0-9a-f]{40}$/);
+  const scripts = pin.comment.match(/scripts\/[a-z-]+\.sh/g) ?? [];
+  assert.ok(scripts.length > 0, pin.comment);
+  for (const s of scripts) assert.ok(fs.existsSync(path.join(ROOT, s)), `${s} is missing`);
+});
 const skip = bin === undefined ? 'no Il Conto binary: set ILCONTO_BIN or run scripts/ilconto-bin.sh' : false;
 
 function synthetic(dir: string): string {
@@ -93,8 +101,15 @@ test('Il Conto\'s matcher reads the pack as the builder meant it', { skip }, () 
       { line: 'SHELL COMPANY LTD PAYROLL', none: true },
       { line: 'SHELL', none: true, card: false },
       { line: 'TARGETTE SAVINGS TRANSFER', merchant: 'targette-q99900002' },
+      // The bank's code: the kind alone, or in place of the pack's.
+      { line: 'CORNER GROCER 12', mcc: '5411', kind: 'supermarket' },
+      { line: 'MAPLE MART FOODS 12', mcc: '3000', merchant: 'maple-mart-q99900001', kind: 'airline' },
+      { line: 'CORNER GROCER 12', mcc: '6011', none: true },
+      // The transaction type decides the card line.
+      { line: 'SHELL', type: 'POS', merchant: 'shell-q99900005' },
+      { line: 'SHELL', type: 'XFER', none: true },
     ]);
-    assert.deepEqual([golden.expected, golden.matched, golden.falseMatches], [2, 2, []]);
+    assert.deepEqual([golden.expected, golden.matched, golden.falseMatches, golden.misses], [5, 5, [], []]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

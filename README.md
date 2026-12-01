@@ -36,6 +36,7 @@ npm run typecheck
 npm test                      # the Il Conto tests skip without its binary
 scripts/ilconto-bin.sh        # builds (once) and prints the pinned Il Conto's binary
 ILCONTO_BIN=$(scripts/ilconto-bin.sh) npm test
+scripts/pin-ilconto.sh [commit]   # moves the pin to Il Conto's main (or a commit on it) and builds it
 
 scripts/build.sh --out release [--previous <published release>] [--countries CA,US]
 ```
@@ -85,7 +86,13 @@ styles banks print, never a real statement line (ADR-0008):
 {"line": "WAL-MART #3051 TORONTO ON", "merchant": "walmart-q483551", "kind": "supermarket"}
 {"line": "TARGET SAVINGS TRANSFER", "none": true}
 {"line": "SHELL", "none": true, "card": false}
+{"line": "EPICERIE DU COIN 0042", "mcc": "5411", "kind": "supermarket"}
+{"line": "SHELL", "type": "XFER", "none": true}
 ```
+
+`mcc` is the bank's merchant category code and `type` the transaction type
+(an OFX `TRNTYPE`, a CAMT code, deciding whether it is a card line): each
+line goes to `ilconto merchants match` as an import gives it.
 
 A `none` line that matches fails the run, as does a matched share below the
 published release's. Misses are listed in `report.md`.

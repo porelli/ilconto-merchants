@@ -24,3 +24,7 @@
 {"line": "SALARY ACME LIMITED", "none": true, "card": false}
 {"line": "INTEREST CREDIT", "none": true, "card": false}
 {"line": "ACCOUNT FEE", "none": true}
+{"line": "EFTPOS KIWI CORNER DAIRY 0042 TAURANGA", "mcc": "5411", "kind": "supermarket"}
+{"line": "EFTPOS THE FERNBIRD CAFE AND KITCHEN NAPIER", "mcc": "5812", "kind": "restaurant"}
+{"line": "COUNTDOWN 1234 AUCKLAND", "mcc": "5912", "merchant": "countdown-q5176845", "kind": "pharmacy"}
+{"line": "ATM WITHDRAWAL KAURI ROAD 0042", "mcc": "6011", "none": true}

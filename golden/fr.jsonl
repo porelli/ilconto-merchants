@@ -25,3 +25,7 @@
 {"line": "VIREMENT DE M DUPONT", "none": true, "card": false}
 {"line": "FRAIS BANCAIRES", "none": true}
 {"line": "RETRAIT DAB 12/03 PARIS", "none": true, "card": false}
+{"line": "CB EPICERIE DES TILLEULS 12/03", "mcc": "5411", "kind": "supermarket"}
+{"line": "CB BRASSERIE DU PORT 12/03 BREST", "mcc": "5812", "kind": "restaurant"}
+{"line": "CB CARREFOUR 12/03 PARIS", "mcc": "5541", "merchant": "carrefour-q217599", "kind": "fuel"}
+{"line": "RETRAIT DAB 12/03 PLACE DU MARCHE", "mcc": "6011", "none": true}

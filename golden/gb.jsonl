@@ -30,3 +30,7 @@
 {"line": "DIRECT DEBIT COUNCIL TAX", "none": true, "card": false}
 {"line": "INTEREST PAID", "none": true, "card": false}
 {"line": "NEXT DAY TRANSFER", "none": true, "card": false}
+{"line": "CARD PAYMENT TO VILLAGE STORES 0042 KESWICK", "mcc": "5411", "kind": "supermarket"}
+{"line": "CARD PAYMENT TO THE CROWN AND ANCHOR YORK", "mcc": "5812", "kind": "restaurant"}
+{"line": "TESCO PFS 1234 LONDON", "mcc": "5541", "merchant": "tesco-q487494", "kind": "fuel"}
+{"line": "CASH WITHDRAWAL HIGH STREET 0042", "mcc": "6011", "none": true}

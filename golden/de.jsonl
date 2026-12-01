@@ -28,3 +28,7 @@
 {"line": "ZINSEN", "none": true, "card": false}
 {"line": "BARGELDAUSZAHLUNG", "none": true, "card": false}
 {"line": "KONTOFUEHRUNG", "none": true}
+{"line": "KARTENZAHLUNG DORFLADEN AM ANGER 0042", "mcc": "5411", "kind": "supermarket"}
+{"line": "KARTENZAHLUNG GASTHAUS ZUR LINDE 12", "mcc": "5812", "kind": "restaurant"}
+{"line": "ROSSMANN 1234 HANNOVER", "mcc": "5912", "merchant": "rossmann-q316004", "kind": "pharmacy"}
+{"line": "BARGELDAUSZAHLUNG HAUPTSTR 0042", "mcc": "6011", "none": true}

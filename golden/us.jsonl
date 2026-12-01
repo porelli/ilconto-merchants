@@ -39,3 +39,7 @@
 {"line": "ACH DEPOSIT EMPLOYER PAYROLL", "none": true, "card": false}
 {"line": "MONTHLY SERVICE FEE", "none": true}
 {"line": "INTEREST PAYMENT", "none": true, "card": false}
+{"line": "CHECKCARD 1201 HOMETOWN GROCERY 0042 DES MOINES IA", "mcc": "5411", "kind": "supermarket"}
+{"line": "POS PURCHASE MABEL'S PIE DINER 12 RENO NV", "mcc": "5812", "kind": "restaurant"}
+{"line": "WAL-MART #3051 BENTONVILLE AR", "mcc": "5912", "merchant": "walmart-q483551", "kind": "pharmacy"}
+{"line": "ATM WITHDRAWAL 0042 ELM STREET", "mcc": "6011", "none": true}

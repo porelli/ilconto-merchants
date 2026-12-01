@@ -36,3 +36,10 @@
 {"line": "PAYROLL DEPOSIT ACME CORP", "none": true, "card": false}
 {"line": "MONTHLY ACCOUNT FEE", "none": true}
 {"line": "INTEREST PAID", "none": true, "card": false}
+{"line": "EPICERIE DU COIN 0042 RIMOUSKI QC", "mcc": "5411", "kind": "supermarket"}
+{"line": "INTERAC PURCHASE MAPLE LEAF DINER 12 HALIFAX NS", "mcc": "5812", "kind": "restaurant"}
+{"line": "WAL-MART #3051 TORONTO ON", "mcc": "5912", "merchant": "walmart-q483551", "kind": "pharmacy"}
+{"line": "SHELL C12345", "mcc": "6011", "merchant": "shell-q110716465", "kind": "fuel"}
+{"line": "CASH WITHDRAWAL 0042 BEAVER POND", "mcc": "6011", "none": true}
+{"line": "SHELL", "type": "POS", "merchant": "shell-q110716465", "kind": "fuel"}
+{"line": "SHELL", "type": "XFER", "none": true}

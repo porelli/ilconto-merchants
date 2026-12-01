@@ -25,3 +25,7 @@
 {"line": "PRELIEVO BANCOMAT", "none": true, "card": false}
 {"line": "COMMISSIONI", "none": true}
 {"line": "INTERESSI CREDITORI", "none": true, "card": false}
+{"line": "PAGAMENTO POS ALIMENTARI DA GINO 0042", "mcc": "5411", "kind": "supermarket"}
+{"line": "PAGAMENTO POS TRATTORIA AL PONTE VECCHIO", "mcc": "5812", "kind": "restaurant"}
+{"line": "PAGAMENTO POS ESSELUNGA", "mcc": "5912", "merchant": "esselunga-q1059636", "kind": "pharmacy"}
+{"line": "PRELIEVO BANCOMAT VIA ROMA 0042", "mcc": "6011", "none": true}

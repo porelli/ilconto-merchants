@@ -7,8 +7,11 @@
 //   {"line": "COOP 1234", "kind": "supermarket"}              the kind alone (several shops share the name)
 //   {"line": "TARGET SAVINGS TRANSFER", "none": true}           must not match
 //   {"line": "...", "card": false, ...}                         not a card line (short names never match)
+//   {"line": "...", "mcc": "5411", "kind": "supermarket"}       the bank's merchant category code: it gives the kind
+//   {"line": "...", "type": "XFER", ...}                        the transaction type: it decides whether it is a card line
 //
-// Every line goes through the pinned Il Conto's matcher. A run fails when
+// Every line goes through the pinned Il Conto's matcher, as an import gives
+// it (`description`, `mcc`, `kind` the transaction type). A run fails when
 // any `none` line matches, or when the share of expected lines matched
 // falls below the previous release's.
 
@@ -22,6 +25,10 @@ export interface GoldenLine {
   kind?: string;
   none?: boolean;
   card?: boolean;
+  /** The bank's merchant category code. */
+  mcc?: string;
+  /** The transaction type (OFX `TRNTYPE`, a CAMT code); it wins over `card`. */
+  type?: string;
   note?: string;
 }
 
@@ -35,6 +42,9 @@ export function readGolden(file: string): GoldenLine[] {
     if (typeof line.line !== 'string' || line.line.trim() === '') throw new Error(`${where}: no line`);
     if (line.none === true && (line.merchant !== undefined || line.kind !== undefined)) throw new Error(`${where}: a none line expects nothing`);
     if (line.none !== true && line.merchant === undefined && line.kind === undefined) throw new Error(`${where}: expects neither a merchant, a kind nor none`);
+    if (line.mcc !== undefined && !/^[0-9]{4}$/.test(line.mcc)) throw new Error(`${where}: an mcc is four digits`);
+    if (line.type !== undefined && (typeof line.type !== 'string' || line.type.trim() === '')) throw new Error(`${where}: an empty type`);
+    if (line.type !== undefined && line.card !== undefined) throw new Error(`${where}: a type decides the card line, so no card`);
     out.push(line);
   }
   return out;
@@ -48,6 +58,9 @@ export interface GoldenResult {
   falseMatches: { line: string; found: string }[];
   misses: { line: string; want: string; got: string }[];
 }
+
+/** The line as the report shows it, with its code and type. */
+const shown = (l: GoldenLine): string => [l.line, l.mcc && `[MCC ${l.mcc}]`, l.type && `[${l.type}]`].filter(Boolean).join(' ');
 
 const said = (m: Matched): string =>
   m.found === null ? `nothing (cleaned: ${m.cleaned})` : `${m.found.merchant_id ?? m.found.brand ?? '-'} ${m.found.kind ?? '-'} (${m.found.tier})`;
@@ -68,12 +81,12 @@ export function score(lines: GoldenLine[], answers: Matched[]): GoldenResult {
     const got = answers[i];
     if (got === undefined) throw new Error(`no answer for ${want.line}`);
     if (want.none === true) {
-      if (!meets(want, got)) result.falseMatches.push({ line: want.line, found: said(got) });
+      if (!meets(want, got)) result.falseMatches.push({ line: shown(want), found: said(got) });
       return;
     }
     result.expected += 1;
     if (meets(want, got)) result.matched += 1;
-    else result.misses.push({ line: want.line, want: `${want.merchant ?? '(kind only)'} ${want.kind ?? ''}`.trim(), got: said(got) });
+    else result.misses.push({ line: shown(want), want: `${want.merchant ?? '(kind only)'} ${want.kind ?? ''}`.trim(), got: said(got) });
   });
   result.share = result.expected === 0 ? 1 : result.matched / result.expected;
   return result;
@@ -85,7 +98,7 @@ export function runGolden(bin: string, pack: string, lines: GoldenLine[]): Golde
   const other = lines.map((l, i) => [l, i] as const).filter(([l]) => l.card === false);
   const answers: Matched[] = new Array(lines.length);
   for (const [set, isCard] of [[card, true], [other, false]] as const) {
-    const got = match(bin, pack, set.map(([l]) => l.line), isCard);
+    const got = match(bin, pack, set.map(([l]) => ({ description: l.line, mcc: l.mcc, kind: l.type })), isCard);
     set.forEach(([, i], j) => {
       const answer = got[j];
       if (answer !== undefined) answers[i] = answer;

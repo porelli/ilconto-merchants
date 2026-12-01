@@ -18,3 +18,7 @@
 {"line": "SALAIRE ACME SA", "none": true, "card": false}
 {"line": "FRAIS DE TENUE DE COMPTE", "none": true}
 {"line": "RETRAIT BANCOMAT", "none": true, "card": false}
+{"line": "EPICERIE DU VILLAGE 0042 CLERVAUX", "mcc": "5411", "kind": "supermarket"}
+{"line": "BRASSERIE DE LA MOSELLE REMICH", "mcc": "5812", "kind": "restaurant"}
+{"line": "CACTUS 1234 BERTRANGE", "mcc": "5541", "merchant": "cactus-q466918", "kind": "fuel"}
+{"line": "RETRAIT BANCOMAT 0042 GARE", "mcc": "6011", "none": true}
