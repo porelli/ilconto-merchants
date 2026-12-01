@@ -1,0 +1,27 @@
+{
+  "name": "ilconto-merchants",
+  "version": "0.1.0",
+  "description": "Builds Il Conto's merchant packs from the Name Suggestion Index, Wikidata and its own lists",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.ts\"",
+    "build": "bash scripts/build.sh"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.4.0",
+    "@rapideditor/country-coder": "6.0.0",
+    "@rapideditor/location-conflation": "4.0.0",
+    "name-suggestion-index": "9.0.20261121"
+  },
+  "devDependencies": {
+    "@types/geojson": "7946.0.16",
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
+  }
+}

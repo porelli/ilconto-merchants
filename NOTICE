@@ -1,0 +1,51 @@
+ilconto-merchants: the builder of Il Conto's merchant packs
+============================================================
+
+Licences
+--------
+
+- The builder's code (src/, tests/, scripts/, .github/): GNU Affero General
+  Public License, version 3 or later (LICENSE).
+- Il Conto's own lists (lists/) and the golden sets (golden/): CC0-1.0
+  (LICENSES/CC0-1.0.txt), so other tools may reuse them.
+- The packs it publishes (merchants/<cc>.json): "BSD-3-Clause AND CC0-1.0",
+  each pack carrying its sources and the notice below.
+
+Sources
+-------
+
+Name Suggestion Index
+  https://github.com/osmlab/name-suggestion-index, its curated brand files
+  (dist/json/nsi.json, dist/json/featureCollection.json) at the release
+  package-lock.json pins. Not OpenStreetMap's map data: the names NSI
+  collects from the OpenStreetMap planet (ODbL) are never read. No wording
+  of this repository or of the packs suggests that NSI, its contributors or
+  OpenStreetMap endorse Il Conto (clause 3 below). Its notice, which every
+  copy of a pack carries in full:
+
+    Copyright 2026, name-suggestion-index contributors
+
+    Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+    1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+    2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+    3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Wikidata
+  https://www.wikidata.org/, its structured data (labels, aliases, official
+  websites), CC0-1.0. Read through the wbgetentities API.
+
+Merchant category codes
+  https://github.com/greggles/mcc-codes, the Unlicense (public domain); its
+  descriptions are the USDA's and the IRS's. Read only to check the code to
+  kind map; no description is published.
+
+Libraries
+---------
+
+@rapideditor/location-conflation and @rapideditor/country-coder (ISC),
+@noble/hashes (MIT); see package-lock.json for every package and version.
