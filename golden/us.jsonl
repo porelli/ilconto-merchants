@@ -1,0 +1,41 @@
+{"line": "WAL-MART #3051 BENTONVILLE AR", "merchant": "walmart-q483551", "kind": "supermarket"}
+{"line": "TARGET 00012345 MINNEAPOLIS MN", "merchant": "target-q1046951", "kind": "department-store"}
+{"line": "CHECKCARD 1201 KROGER #123 CINCINNATI OH", "merchant": "kroger-q153417", "kind": "supermarket"}
+{"line": "POS PURCHASE WALGREENS #1234 CHICAGO IL", "merchant": "walgreens-q1591889", "kind": "pharmacy"}
+{"line": "CVS/PHARMACY #01234 BOSTON MA", "merchant": "cvs-pharmacy-q2078880", "kind": "pharmacy"}
+{"line": "SQ *BLUE BOTTLE COFFEE SAN FRANCISCO CA", "merchant": "blue-bottle-coffee-q4928917", "kind": "coffee"}
+{"line": "TST* SHAKE SHACK 123 NEW YORK NY", "merchant": "shake-shack-q1058722", "kind": "fast-food"}
+{"line": "MCDONALD'S F12345 DALLAS TX", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "CHIPOTLE 1234 DENVER CO", "merchant": "chipotle-q465751", "kind": "fast-food"}
+{"line": "STARBUCKS STORE 12345 SEATTLE WA", "merchant": "starbucks-q37158", "kind": "coffee"}
+{"line": "DUNKIN #345678 BOSTON MA", "merchant": "dunkin-q847743", "kind": "fast-food"}
+{"line": "PANERA BREAD #1234", "merchant": "panera-bread-q7130852", "kind": "fast-food"}
+{"line": "7-ELEVEN 12345 PHOENIX AZ", "merchant": "7-eleven-q259340", "kind": "convenience"}
+{"line": "SHELL 57442 HOUSTON TX", "merchant": "shell-q110716465", "kind": "fuel"}
+{"line": "CHEVRON 0123456 SAN JOSE CA", "merchant": "chevron-q319642", "kind": "fuel"}
+{"line": "EXXON 4567 AUSTIN TX", "merchant": "exxon-q109675651", "kind": "fuel"}
+{"line": "COSTCO WHSE #0123 ISSAQUAH WA", "merchant": "costco-q715583", "kind": "warehouse-club"}
+{"line": "THE HOME DEPOT #6543 ATLANTA GA", "merchant": "the-home-depot-q864407", "kind": "hardware"}
+{"line": "LOWE'S #1234 CHARLOTTE NC", "merchant": "lowes-q1373493", "kind": "hardware"}
+{"line": "BEST BUY 00012345 RICHFIELD MN", "merchant": "best-buy-q533415", "kind": "electronics"}
+{"line": "TRADER JOE'S #123 PASADENA CA", "merchant": "trader-joes-q688825", "kind": "supermarket"}
+{"line": "WHOLE FOODS MARKET 10234 AUSTIN TX", "merchant": "whole-foods-market-q1809448", "kind": "supermarket"}
+{"line": "WHOLE FOODS MKT 10234", "merchant": "whole-foods-market-q1809448", "kind": "supermarket"}
+{"line": "SAFEWAY #1234 OAKLAND CA", "merchant": "safeway-q1508234", "kind": "supermarket"}
+{"line": "PUBLIX #1234 MIAMI FL", "merchant": "publix-q672170", "kind": "supermarket"}
+{"line": "UBER *TRIP HELP.UBER.COM", "merchant": "uber-q780442", "kind": "taxi"}
+{"line": "LYFT *RIDE TUE 8PM", "merchant": "lyft-q17077936", "kind": "taxi"}
+{"line": "DOORDASH*CHIPOTLE", "merchant": "doordash-q20714323", "kind": "food-delivery"}
+{"line": "NETFLIX.COM LOS GATOS CA", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "AMAZON.COM*2K4AB12C3 AMZN.COM/BILL WA", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "AMZN MKTP US*2K4AB12C3", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "APPLE.COM/BILL CUPERTINO CA", "merchant": "apple-q312", "kind": "software"}
+{"line": "DELTA AIR LINES 00623456 ATLANTA", "merchant": "delta-air-lines-q188920", "kind": "airline"}
+{"line": "VERIZON WRLS P1234-01", "merchant": "verizon-q467752", "kind": "telecom"}
+{"line": "USPS PO 1234567 WASHINGTON DC", "merchant": "usps-q668687", "kind": "post"}
+{"line": "TARGET SAVINGS TRANSFER", "none": true}
+{"line": "SHELL COMPANY LTD PAYROLL", "none": true, "card": false}
+{"line": "ONLINE TRANSFER TO CHK 1234", "none": true, "card": false}
+{"line": "ACH DEPOSIT EMPLOYER PAYROLL", "none": true, "card": false}
+{"line": "MONTHLY SERVICE FEE", "none": true}
+{"line": "INTEREST PAYMENT", "none": true, "card": false}

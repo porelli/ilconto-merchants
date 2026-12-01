@@ -1,0 +1,20 @@
+{"line": "CACTUS 1234 BERTRANGE", "merchant": "cactus-q466918", "kind": "supermarket"}
+{"line": "DELHAIZE 1234 LUXEMBOURG", "merchant": "delhaize-q1184173", "kind": "supermarket"}
+{"line": "AUCHAN KIRCHBERG", "merchant": "auchan-q758603", "kind": "supermarket"}
+{"line": "CORA FOETZ", "merchant": "cora-q686643", "kind": "supermarket"}
+{"line": "ALDI 1234 HOWALD", "merchant": "aldi-q41171373", "kind": "supermarket"}
+{"line": "LIDL 1234 ESCH SUR ALZETTE", "merchant": "lidl-q151954", "kind": "supermarket"}
+{"line": "ARAL 1234 STRASSEN", "merchant": "aral-q565734", "kind": "fuel"}
+{"line": "Q8 1234 MAMER", "merchant": "q8-q4119207", "kind": "fuel"}
+{"line": "SHELL 1234 WINDHOF", "merchant": "shell-q110716465", "kind": "fuel"}
+{"line": "POST LUXEMBOURG", "merchant": "post-luxembourg-q1570910", "kind": "post"}
+{"line": "LUXAIR 0123456", "merchant": "luxair-q726813", "kind": "airline"}
+{"line": "MCDONALDS 1234 LUXEMBOURG", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "PAYCONIQ CACTUS", "merchant": "cactus-q466918", "kind": "supermarket"}
+{"line": "DECATHLON 123 BERTRANGE", "merchant": "decathlon-q509349", "kind": "sports"}
+{"line": "NETFLIX.COM", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "AMAZON EU SARL", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "VIREMENT LOYER", "none": true, "card": false}
+{"line": "SALAIRE ACME SA", "none": true, "card": false}
+{"line": "FRAIS DE TENUE DE COMPTE", "none": true}
+{"line": "RETRAIT BANCOMAT", "none": true, "card": false}

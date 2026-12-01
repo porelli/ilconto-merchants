@@ -1,0 +1,30 @@
+{"line": "KARTENZAHLUNG REWE MARKT 1234", "merchant": "rewe-q16968817", "kind": "supermarket"}
+{"line": "EDEKA CENTER 1234 BERLIN", "merchant": "edeka-q701755", "kind": "supermarket"}
+{"line": "ALDI SUED 1234 MUENCHEN", "merchant": "aldi-sud-q41171672", "kind": "supermarket"}
+{"line": "ALDI NORD 1234 HAMBURG", "merchant": "aldi-nord-q41171373", "kind": "supermarket"}
+{"line": "LIDL DIENSTL 1234", "merchant": "lidl-q151954", "kind": "supermarket"}
+{"line": "NETTO MARKEN-DISCOUNT 1234", "merchant": "netto-city-q879858", "kind": "supermarket"}
+{"line": "PENNY 1234 KOELN", "merchant": "penny-q284688", "kind": "supermarket"}
+{"line": "KAUFLAND 1234 STUTTGART", "merchant": "kaufland-q685967", "kind": "supermarket"}
+{"line": "DM DROGERIE MARKT 1234", "merchant": "dm-q266572", "kind": "drugstore"}
+{"line": "ROSSMANN 1234 HANNOVER", "merchant": "rossmann-q316004", "kind": "drugstore"}
+{"line": "MEDIAMARKT 1234 BERLIN", "merchant": "mediamarkt-q2381223", "kind": "electronics"}
+{"line": "SATURN 1234", "merchant": "saturn-q2543504", "kind": "electronics"}
+{"line": "OBI MARKT 1234", "merchant": "obi-q300518", "kind": "hardware"}
+{"line": "HORNBACH 1234", "merchant": "hornbach-q685926", "kind": "hardware"}
+{"line": "BAUHAUS 1234", "merchant": "bauhaus-q672043", "kind": "hardware"}
+{"line": "IKEA 123 BERLIN", "merchant": "ikea-q54078", "kind": "furniture"}
+{"line": "ARAL 1234 DORTMUND", "merchant": "aral-q565734", "kind": "fuel"}
+{"line": "SHELL 1234 FRANKFURT", "merchant": "shell-q110716465", "kind": "fuel"}
+{"line": "ESSO 1234", "merchant": "esso-q867662", "kind": "fuel"}
+{"line": "MCDONALDS 1234 LEIPZIG", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "BURGER KING 1234", "merchant": "burger-king-q177054", "kind": "fast-food"}
+{"line": "TCHIBO 1234", "merchant": "tchibo-q564213", "kind": "food-shop"}
+{"line": "DEUTSCHE BAHN 1234", "merchant": "deutsche-bahn-q9322", "kind": "train"}
+{"line": "NETFLIX.COM", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "AMAZON EU SARL", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "UEBERWEISUNG MIETE DEZEMBER", "none": true, "card": false}
+{"line": "GEHALT ACME GMBH", "none": true, "card": false}
+{"line": "ZINSEN", "none": true, "card": false}
+{"line": "BARGELDAUSZAHLUNG", "none": true, "card": false}
+{"line": "KONTOFUEHRUNG", "none": true}

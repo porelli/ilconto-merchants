@@ -1,0 +1,32 @@
+{"line": "TESCO STORES 1234 LONDON GBR", "merchant": "tesco-q487494", "kind": "supermarket"}
+{"line": "SAINSBURYS S/MKTS LONDON", "merchant": "sainsburys-q152096", "kind": "supermarket"}
+{"line": "CARD PAYMENT TO ASDA STORES", "merchant": "asda-q297410", "kind": "supermarket"}
+{"line": "LIDL GB LONDON", "merchant": "lidl-q151954", "kind": "supermarket"}
+{"line": "ALDI 123 LEEDS", "merchant": "aldi-q41171672", "kind": "supermarket"}
+{"line": "MORRISONS 0123 BRADFORD", "merchant": "morrisons-q922344", "kind": "supermarket"}
+{"line": "WAITROSE 123 READING", "merchant": "waitrose-q771734", "kind": "supermarket"}
+{"line": "BOOTS 1234 NOTTINGHAM", "merchant": "boots-q6123139", "kind": "pharmacy"}
+{"line": "GREGGS PLC 1234 NEWCASTLE", "merchant": "greggs-q3403981", "kind": "fast-food"}
+{"line": "PRET A MANGER LONDON", "merchant": "pret-a-manger-q2109109", "kind": "fast-food"}
+{"line": "COSTA COFFEE 12345 LONDON", "merchant": "costa-q608845", "kind": "coffee"}
+{"line": "STARBUCKS LONDON", "merchant": "starbucks-q37158", "kind": "coffee"}
+{"line": "MCDONALDS 1234 MANCHESTER", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "NANDOS BRIGHTON", "merchant": "nandos-q3472954", "kind": "restaurant"}
+{"line": "ARGOS LTD", "merchant": "argos-q4789707", "kind": "department-store"}
+{"line": "CURRYS 1234 GLASGOW", "merchant": "currys-q3246464", "kind": "electronics"}
+{"line": "B&Q 1234 SOUTHAMPTON", "merchant": "b-q-q707602", "kind": "hardware"}
+{"line": "SCREWFIX 1234", "merchant": "screwfix-q7439115", "kind": "hardware"}
+{"line": "ESSO 1234 BRISTOL", "merchant": "esso-q867662", "kind": "fuel"}
+{"line": "SHELL 1234", "merchant": "shell-q110716465", "kind": "fuel"}
+{"line": "BP 1234 OXFORD", "merchant": "bp-q152057", "kind": "fuel"}
+{"line": "TFL.GOV.UK/CP", "merchant": "tfl-q682520", "kind": "transit"}
+{"line": "AMAZON.CO.UK*2K4AB12C3", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "NETFLIX.COM", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "DELIVEROO LONDON", "merchant": "deliveroo-q22000919", "kind": "food-delivery"}
+{"line": "JUST EAT LONDON", "merchant": "just-eat-q6315697", "kind": "food-delivery"}
+{"line": "ROYAL MAIL 123", "merchant": "royal-mail-q638098", "kind": "post"}
+{"line": "FASTER PAYMENT TO J SMITH", "none": true, "card": false}
+{"line": "SALARY ACME LTD", "none": true, "card": false}
+{"line": "DIRECT DEBIT COUNCIL TAX", "none": true, "card": false}
+{"line": "INTEREST PAID", "none": true, "card": false}
+{"line": "NEXT DAY TRANSFER", "none": true, "card": false}

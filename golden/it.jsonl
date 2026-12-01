@@ -1,0 +1,27 @@
+{"line": "PAGAMENTO POS ESSELUNGA", "merchant": "esselunga-q1059636", "kind": "supermarket"}
+{"line": "PAGAMENTO POS 25,40 EUR DEL 01.12.2026 ORA 10.15 PRESSO CONAD CARTA N. *1234", "merchant": "conad-q639075", "kind": "supermarket"}
+{"line": "PAGAMENTO POS CARREFOUR MARKET MILANO", "merchant": "carrefour-market-q2689639", "kind": "supermarket"}
+{"line": "LIDL ITALIA 1234", "merchant": "lidl-q151954", "kind": "supermarket"}
+{"line": "EUROSPIN 123 VERONA", "merchant": "eurospin-q1374674", "kind": "supermarket"}
+{"line": "PAGAMENTO CONTACTLESS DESPAR", "merchant": "despar-q131344742", "kind": "supermarket"}
+{"line": "PENNY MARKET 123 ROMA", "merchant": "penny-q284688", "kind": "supermarket"}
+{"line": "ESSO 1234 TORINO", "merchant": "esso-q867662", "kind": "fuel"}
+{"line": "Q8 1234 NAPOLI", "merchant": "q8-q4119207", "kind": "fuel"}
+{"line": "TAMOIL 123 BOLOGNA", "merchant": "tamoil-q706793", "kind": "fuel"}
+{"line": "AUTOGRILL 1234", "merchant": "autogrill-q786790", "kind": "restaurant"}
+{"line": "MCDONALD'S 1234 FIRENZE", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "OVS 1234 MILANO", "merchant": "ovs-q2042514", "kind": "clothes"}
+{"line": "MEDIAWORLD 123", "merchant": "mediaworld-q2381223", "kind": "electronics"}
+{"line": "UNIEURO 1234 PADOVA", "merchant": "unieuro-q4004687", "kind": "electronics"}
+{"line": "DECATHLON 1234", "merchant": "decathlon-q509349", "kind": "sports"}
+{"line": "IKEA 123 ROMA", "merchant": "ikea-q54078", "kind": "furniture"}
+{"line": "LEROY MERLIN 123", "merchant": "leroy-merlin-q889624", "kind": "hardware"}
+{"line": "TIGOTA 123 BERGAMO", "merchant": "tigota-q107464330", "kind": "drugstore"}
+{"line": "TRENITALIA 1234", "merchant": "trenitalia-q286650", "kind": "train"}
+{"line": "AMAZON EU SARL", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "NETFLIX.COM", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "BONIFICO A FAVORE DI MARIO ROSSI", "none": true, "card": false}
+{"line": "STIPENDIO ACME SRL", "none": true, "card": false}
+{"line": "PRELIEVO BANCOMAT", "none": true, "card": false}
+{"line": "COMMISSIONI", "none": true}
+{"line": "INTERESSI CREDITORI", "none": true, "card": false}

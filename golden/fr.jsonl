@@ -1,0 +1,27 @@
+{"line": "CB CARREFOUR 12/03 PARIS", "merchant": "carrefour-q217599", "kind": "supermarket"}
+{"line": "CB LECLERC 03/12 RENNES", "merchant": "e-leclerc-q1273376", "kind": "supermarket"}
+{"line": "CB AUCHAN 1234 LILLE", "merchant": "auchan-q758603", "kind": "supermarket"}
+{"line": "CB INTERMARCHE 12/03", "merchant": "intermarche-q3153200", "kind": "supermarket"}
+{"line": "CB MONOPRIX 1234 PARIS", "merchant": "monoprix-q3321241", "kind": "supermarket"}
+{"line": "CB FRANPRIX 12/03 PARIS", "merchant": "franprix-q2420096", "kind": "convenience"}
+{"line": "CB PICARD 12/03", "merchant": "picard-q3382454", "kind": "food-shop"}
+{"line": "CB LIDL 1234 LYON", "merchant": "lidl-q151954", "kind": "supermarket"}
+{"line": "CB FNAC 12/03 PARIS", "merchant": "fnac-q676585", "kind": "electronics"}
+{"line": "CB DARTY 12/03", "merchant": "darty-q2439098", "kind": "electronics"}
+{"line": "CB BOULANGER 12/03", "merchant": "boulanger-q2921695", "kind": "electronics"}
+{"line": "CB LEROY MERLIN 12/03", "merchant": "leroy-merlin-q889624", "kind": "hardware"}
+{"line": "CB CASTORAMA 12/03", "merchant": "castorama-q966971", "kind": "hardware"}
+{"line": "CB DECATHLON 12/03 LILLE", "merchant": "decathlon-q509349", "kind": "sports"}
+{"line": "CB TOTALENERGIES 12/03", "merchant": "totalenergies-q154037", "kind": "fuel"}
+{"line": "CB SNCF INTERNET 12/03", "merchant": "sncf-q13646", "kind": "train"}
+{"line": "CB MCDONALDS 12/03 PARIS", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "CB PAUL 12/03 PARIS", "merchant": "paul-q3370417", "kind": "bakery"}
+{"line": "CB SEPHORA 12/03 PARIS", "merchant": "sephora-q2408041", "kind": "beauty"}
+{"line": "CB PHARMACIE DU CENTRE 12/03", "none": true}
+{"line": "PRLV SEPA EDF", "merchant": "edf-q274591", "kind": "utility"}
+{"line": "CB AMAZON PAYMENTS 12/03", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "CB NETFLIX.COM 12/03", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "VIR SEPA LOYER DECEMBRE", "none": true, "card": false}
+{"line": "VIREMENT DE M DUPONT", "none": true, "card": false}
+{"line": "FRAIS BANCAIRES", "none": true}
+{"line": "RETRAIT DAB 12/03 PARIS", "none": true, "card": false}

@@ -1,0 +1,29 @@
+{"line": "WOOLWORTHS 1234 SYDNEY NS AUS", "merchant": "woolworths-q3249145", "kind": "supermarket"}
+{"line": "COLES 0123 MELBOURNE VIC", "merchant": "coles-q1108172", "kind": "supermarket"}
+{"line": "ALDI STORES - BRISBANE AU", "merchant": "aldi-q41171672", "kind": "supermarket"}
+{"line": "EFTPOS BUNNINGS 123 PERTH WA", "merchant": "bunnings-warehouse-q4997829", "kind": "hardware"}
+{"line": "VISA PURCHASE KMART 1234 ADELAIDE SA", "merchant": "kmart-q6421682", "kind": "department-store"}
+{"line": "BIG W 0123 CANBERRA ACT", "merchant": "big-w-q4906646", "kind": "department-store"}
+{"line": "JB HI FI 123 MELBOURNE", "merchant": "jb-hi-fi-q3310113", "kind": "electronics"}
+{"line": "CHEMIST WAREHOUSE 123 SYDNEY", "merchant": "chemist-warehouse-q48782120", "kind": "pharmacy"}
+{"line": "7-ELEVEN 2345 BRISBANE QLD", "merchant": "7-eleven-q259340", "kind": "convenience"}
+{"line": "AMPOL 1234 NEWCASTLE NSW", "merchant": "ampol-q4748528", "kind": "fuel"}
+{"line": "BP 1234 GEELONG VIC", "merchant": "bp-q152057", "kind": "fuel"}
+{"line": "MCDONALDS 1234 HOBART TAS", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "HUNGRY JACKS 123 PERTH", "merchant": "hungry-jacks-q3036373", "kind": "fast-food"}
+{"line": "OFFICEWORKS 0123 DARWIN NT", "merchant": "officeworks-q7079486", "kind": "books"}
+{"line": "DAN MURPHY'S 1234 SYDNEY", "merchant": "dan-murphys-q5214075", "kind": "alcohol"}
+{"line": "BWS 1234 MELBOURNE", "merchant": "bws-q4836848", "kind": "alcohol"}
+{"line": "MYER SYDNEY", "merchant": "myer-q1110323", "kind": "department-store"}
+{"line": "DAVID JONES MELBOURNE", "merchant": "david-jones-q5235753", "kind": "department-store"}
+{"line": "IGA 1234 CAIRNS QLD", "merchant": "iga-q5970945", "kind": "supermarket"}
+{"line": "SQ *BLUE HERON CAFE SYDNEY", "none": true}
+{"line": "UBER *EATS PENDING", "merchant": "uber-eats-q21462723", "kind": "food-delivery"}
+{"line": "NETFLIX.COM MELBOURNE", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "QANTAS AIRWAYS 0812345 MASCOT", "merchant": "qantas-q32491", "kind": "airline"}
+{"line": "TELSTRA 1234567", "merchant": "telstra-q721162", "kind": "telecom"}
+{"line": "AUSTRALIA POST 123 SYDNEY", "merchant": "australia-post-q1142936", "kind": "post"}
+{"line": "TRANSFER TO SAVINGS", "none": true, "card": false}
+{"line": "SALARY ACME PTY LTD", "none": true, "card": false}
+{"line": "INTEREST CREDIT", "none": true, "card": false}
+{"line": "ACCOUNT FEE", "none": true}

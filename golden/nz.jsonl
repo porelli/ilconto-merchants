@@ -1,0 +1,26 @@
+{"line": "COUNTDOWN 1234 AUCKLAND", "merchant": "countdown-q5176845", "kind": "supermarket"}
+{"line": "WOOLWORTHS NZ 1234 WELLINGTON", "merchant": "countdown-q5176845", "kind": "supermarket"}
+{"line": "NEW WORLD THORNDON WELLINGTON", "merchant": "new-world-q7012488", "kind": "supermarket"}
+{"line": "PAK N SAVE 1234 WELLINGTON", "merchant": "paknsave-q7125339", "kind": "supermarket"}
+{"line": "FOUR SQUARE ORAKEI", "merchant": "four-square-q5475558", "kind": "supermarket"}
+{"line": "THE WAREHOUSE 123 HAMILTON", "merchant": "the-warehouse-q110205200", "kind": "department-store"}
+{"line": "MITRE 10 MEGA CHRISTCHURCH", "merchant": "mitre-10-q6882394", "kind": "hardware"}
+{"line": "BUNNINGS 1234 TAURANGA", "merchant": "bunnings-warehouse-q4997829", "kind": "hardware"}
+{"line": "Z ENERGY 1234 DUNEDIN", "merchant": "z-q8063337", "kind": "fuel"}
+{"line": "BP CONNECT 1234 NELSON", "merchant": "bp-q152057", "kind": "fuel"}
+{"line": "MOBIL 1234 NAPIER", "merchant": "mobil-q109676002", "kind": "fuel"}
+{"line": "FARMERS 123 AUCKLAND", "merchant": "farmers-q5435806", "kind": "department-store"}
+{"line": "KMART NZ 1234", "merchant": "kmart-q6421682", "kind": "department-store"}
+{"line": "NOEL LEEMING 123 AUCKLAND", "merchant": "noel-leeming-q110205329", "kind": "electronics"}
+{"line": "BRISCOES 123 ROTORUA", "merchant": "briscoes-q110190653", "kind": "furniture"}
+{"line": "MCDONALDS 1234 AUCKLAND", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "EFTPOS CHEMIST WAREHOUSE 123", "merchant": "chemist-warehouse-q48782120", "kind": "pharmacy"}
+{"line": "AIR NEW ZEALAND 08612345", "merchant": "air-new-zealand-q204296", "kind": "airline"}
+{"line": "SPARK NZ 1234567", "merchant": "spark-q1549526", "kind": "telecom"}
+{"line": "NZ POST 123 WELLINGTON", "merchant": "nz-post-q1144511", "kind": "post"}
+{"line": "NETFLIX.COM AUCKLAND", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "UBER *TRIP HELP.UBER.COM", "merchant": "uber-q780442", "kind": "taxi"}
+{"line": "TRANSFER TO SAVINGS", "none": true, "card": false}
+{"line": "SALARY ACME LIMITED", "none": true, "card": false}
+{"line": "INTEREST CREDIT", "none": true, "card": false}
+{"line": "ACCOUNT FEE", "none": true}

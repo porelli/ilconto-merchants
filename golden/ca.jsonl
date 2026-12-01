@@ -1,0 +1,38 @@
+{"line": "WAL-MART #3051 TORONTO ON", "merchant": "walmart-q483551", "kind": "supermarket"}
+{"line": "WALMART SUPERCENTRE 1234 CALGARY AB", "merchant": "walmart-q483551", "kind": "supermarket"}
+{"line": "IDP PURCHASE - 1234 LOBLAWS 1001", "merchant": "loblaws-q3257626", "kind": "supermarket"}
+{"line": "INTERAC RETAIL PURCHASE SHOPPERS DRUG MART #123", "merchant": "pharmaprix-q1820137", "kind": "pharmacy"}
+{"line": "TIM HORTONS #2345 TORONTO ON", "merchant": "tim-hortons-q175106", "kind": "coffee"}
+{"line": "STARBUCKS 01234 VANCOUVER BC", "merchant": "starbucks-q37158", "kind": "coffee"}
+{"line": "MCDONALD'S #12345 OTTAWA ON", "merchant": "mcdonalds-q38076", "kind": "fast-food"}
+{"line": "PETRO-CANADA 12345 CALGARY AB", "merchant": "petro-canada-q1208279", "kind": "fuel"}
+{"line": "ESSO 1234 TORONTO ON", "merchant": "esso-q867662", "kind": "fuel"}
+{"line": "SHELL C12345", "merchant": "shell-q110716465", "kind": "fuel"}
+{"line": "CANADIAN TIRE #123 OTTAWA ON", "merchant": "canadian-tire-q1032400", "kind": "department-store"}
+{"line": "COSTCO WHOLESALE W123 BURNABY BC", "merchant": "costco-q715583", "kind": "warehouse-club"}
+{"line": "SOBEYS #1234 HALIFAX NS", "merchant": "sobeys-q1143340", "kind": "supermarket"}
+{"line": "METRO 123 MONTREAL QC", "merchant": "metro-q1145669", "kind": "supermarket"}
+{"line": "IGA 8123 QUEBEC QC", "merchant": "iga-q3146662", "kind": "supermarket"}
+{"line": "HOME DEPOT #7001 MISSISSAUGA ON", "merchant": "the-home-depot-q864407", "kind": "hardware"}
+{"line": "BEST BUY #123 WINNIPEG MB", "merchant": "best-buy-q533415", "kind": "electronics"}
+{"line": "SAQ 23045 MONTREAL QC", "merchant": "saq-q3488077", "kind": "alcohol"}
+{"line": "DOLLARAMA #123 LAVAL QC", "merchant": "dollarama-q3033947", "kind": "discount-store"}
+{"line": "WINNERS 123 TORONTO ON", "merchant": "winners-q845257", "kind": "department-store"}
+{"line": "SQ *SECOND CUP 1234 TORONTO ON", "merchant": "second-cup-q862180", "kind": "coffee"}
+{"line": "AMZN MKTP CA*2K4AB12C", "merchant": "amazon-q3884", "kind": "marketplace"}
+{"line": "APPLE.COM/BILL 866-712-7753 ON", "merchant": "apple-q312", "kind": "software"}
+{"line": "NETFLIX.COM 866-579-7172 CA", "merchant": "netflix-q907311", "kind": "streaming"}
+{"line": "SPOTIFY P1A2B3C4D5", "merchant": "spotify-q689141", "kind": "streaming"}
+{"line": "UBER *TRIP HELP.UBER.COM", "merchant": "uber-q780442", "kind": "taxi"}
+{"line": "UBER *EATS PENDING", "merchant": "uber-eats-q21462723", "kind": "food-delivery"}
+{"line": "PAYPAL *EBAY CA", "merchant": "ebay-q58024", "kind": "marketplace"}
+{"line": "AIR CANADA 01412345 MONTREAL", "merchant": "air-canada-q185339", "kind": "airline"}
+{"line": "ROGERS ******1234", "merchant": "rogers-q165684", "kind": "telecom"}
+{"line": "HYDRO-QUEBEC", "merchant": "hydro-quebec-q167840", "kind": "utility"}
+{"line": "CANADA POST 0123 OTTAWA ON", "merchant": "canada-post-q1032001", "kind": "post"}
+{"line": "TARGET SAVINGS TRANSFER", "none": true}
+{"line": "SHELL COMPANY LTD PAYROLL", "none": true, "card": false}
+{"line": "E-TRANSFER SENT J SMITH", "none": true, "card": false}
+{"line": "PAYROLL DEPOSIT ACME CORP", "none": true, "card": false}
+{"line": "MONTHLY ACCOUNT FEE", "none": true}
+{"line": "INTEREST PAID", "none": true, "card": false}
