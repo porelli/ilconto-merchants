@@ -1,5 +1,5 @@
 {
   "comment": "The Il Conto commit whose checker (`ilconto plugin check`) and matcher (`ilconto merchants match`) the packs are tested with (ADR-0003). Move it with scripts/pin-ilconto.sh.",
-  "commit": "fbb937beafc3cc5e2bf64b53f736af538a80990d",
+  "commit": "36d89a1604f7629e90fdfc6c7e538dcab94c25e7",
   "features": "cli,plugins"
 }

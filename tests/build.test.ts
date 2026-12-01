@@ -65,13 +65,14 @@ test('merchants with no Wikidata item take NSI\'s id; ids fit the pack limits', 
   assert.ok(merchantId('a'.repeat(80), 'Q123456789', undefined).length <= 64);
 });
 
-test('names the matcher would clean to less: a new name, an alias dropped, or reported', () => {
+test('names the matcher would clean to less: places never cut one, noise does', () => {
   const { packs, report } = buildPacks(
     inputs(
       {
         'shop/supermarket': [
           item('north-1', 'Northwind Canada', 'Q99900020', ['ca']),
           item('old-1', 'Old Toronto', 'Q99900021', ['ca']),
+          item('fisk-1', 'Fisker Inc', 'Q99900023', ['ca']),
           item('mart-1', 'Lakeview Mart', 'Q99900022', ['ca'], { matchNames: ['lakeview mart toronto', 'lakeview mart vancouver bc'] }),
         ],
       },
@@ -80,12 +81,17 @@ test('names the matcher would clean to less: a new name, an alias dropped, or re
   );
   const ca = packs.get('CA');
   const r = report.countries.find((c) => c.country === 'CA');
-  // Northwind Canada would clean to `northwind`: that becomes a name too, and CANADA stays a place.
-  assert.deepEqual(merchant(packs, 'CA', 'northwind-canada-q99900020')?.names, ['Northwind Canada', 'northwind']);
+  // The matcher tries Northwind Canada and Old Toronto whole before CANADA
+  // and TORONTO go as places: no shortened name, nothing reported, and the
+  // places stay.
+  assert.deepEqual(merchant(packs, 'CA', 'northwind-canada-q99900020')?.names, ['Northwind Canada']);
+  assert.deepEqual(merchant(packs, 'CA', 'old-toronto-q99900021')?.names, ['Old Toronto']);
   assert.ok(ca?.noise.places.includes('CANADA'));
-  // Old Toronto would clean to `old`, a common word: reported, and TORONTO stays a place.
   assert.ok(ca?.noise.places.includes('TORONTO'));
-  assert.deepEqual(r?.uncut, [{ name: 'Old Toronto', cleansTo: 'old', merchant: 'old-toronto-q99900021', sharedWith: [] }]);
+  assert.deepEqual(r?.uncut, []);
+  // Noise still cuts: Fisker Inc cleans to `fisker`, which becomes a name too.
+  assert.deepEqual(merchant(packs, 'CA', 'fisker-inc-q99900023')?.names, ['Fisker Inc', 'fisker']);
+  assert.deepEqual(r?.cutNames, [{ name: 'Fisker Inc', added: 'fisker', merchant: 'fisker-inc-q99900023' }]);
   // Aliases that clean to the brand are harmless; one that cleans to something else goes.
   assert.deepEqual(merchant(packs, 'CA', 'lakeview-mart-q99900022')?.names, ['Lakeview Mart', 'lakeview mart toronto', 'lakeview mart vancouver bc', 'Lakeview Mart Canada']);
   assert.ok(ca?.noise.words.includes('INTERAC'));

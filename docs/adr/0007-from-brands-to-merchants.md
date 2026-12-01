@@ -39,9 +39,15 @@ list adds online merchants NSI doesn't have (it lists places).
 6. **Websites**: Wikidata's official website (P856), the host without
    `www`.
 7. **Noise and places** (`lists/countries.json`): a noise word that is a
-   word of one of the pack's names, or a place that ends one, is left out of
-   that pack and reported, since Il Conto's matcher would cut the name
-   (`AIR CANADA` would clean to `air`).
+   word of one of the pack's names is left out of that pack and reported,
+   since Il Conto's matcher would cut the name. Places stay (amended
+   2026-12-01): Il Conto's matcher tries a name before the trailing places
+   go (its ADR-1130, amended 2026-12-01), so `AIR CANADA` and
+   `PETRO-CANADA` stay whole without leaving `CANADA` out of the Canadian
+   pack, and no shortened names are added for what places would leave. A
+   website several brands share stays with each of them: the matcher takes
+   the brand it spells (`amazon.com`, Amazon) and else lets the names
+   decide.
 8. **The online list** (`lists/online.json`): about 150 streaming,
    software, marketplace, ride, delivery, travel, telecom, utility, courier
    and transit merchants, each with its Wikidata item, kinds and countries.

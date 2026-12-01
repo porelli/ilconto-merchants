@@ -1,5 +1,5 @@
 {
- "comment": "The countries built and what banks write around a shop's name there (CC0-1.0). `languages`: the Wikidata labels and NSI names read (English is always read too). `noise`: words and phrases dropped anywhere on a line (with `global` ones); `places`: dropped from its end (cities, state and province codes, the country's codes). The builder leaves out a noise word that is a word of one of the pack's names, and a place that ends one, and says so in the report (the matcher would cut the name). Hand-written from what bank lines commonly carry, never from real statements.",
+ "comment": "The countries built and what banks write around a shop's name there (CC0-1.0). `languages`: the Wikidata labels and NSI names read (English is always read too). `noise`: words and phrases dropped anywhere on a line (with `global` ones); `places`: dropped from its end (cities, state and province codes, the country's codes). The builder leaves out a noise word that is a word of one of the pack's names and says so in the report (the matcher would cut the name); places stay, as the matcher tries a name before its trailing places go. Hand-written from what bank lines commonly carry, never from real statements.",
  "global": {
   "noise": [
    "POS",

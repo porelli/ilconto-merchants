@@ -94,8 +94,8 @@ published release's. Misses are listed in `report.md`.
 
 Edit `lists/*.json` (each says what it holds), run the tests and a build, and
 read `report.md`: names several brands share (`collisions` in
-`report.json`), noise words and places left out because they would cut a
-pack's own names, online entries refused because their Wikidata item doesn't
+`report.json`), noise words left out because they would cut a pack's own
+names, online entries refused because their Wikidata item doesn't
 name the brand. Fix a wrong match with `lists/overrides.json` and add the line
 to the golden set. A wrong match reported from Il Conto arrives as an issue
 with the merchant id and pack version, and a made-up description.

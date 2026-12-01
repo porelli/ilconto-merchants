@@ -61,11 +61,8 @@ export interface CountryReport {
   short: number;
   /** Names several merchants of different items share (Il Conto's matcher then answers by kind, or not at all). */
   collisions: { name: string; merchants: string[] }[];
-  /** Websites several items gave, and the one merchant that kept each (or none). */
-  sharedDomains: { domain: string; kept: string | null; dropped: string[] }[];
-  /** Noise words and places left out of the pack because a brand would clean to another merchant's name (Petro-Canada to Petro). */
+  /** Noise words left out of the pack because a brand would clean to another merchant's name. */
   droppedNoise: { word: string; because: string }[];
-  droppedPlaces: { place: string; because: string }[];
   /** Brands Il Conto's matcher cleans to less and no new name could fix: what they clean to, and who else has that name. */
   uncut: { name: string; cleansTo: string; merchant: string; sharedWith: string[] }[];
   droppedNames: number;
@@ -106,7 +103,8 @@ function endsWith(hay: string[], tail: string[]): boolean {
  * What Il Conto's matcher leaves of `w` (crates/merchants/src/matcher.rs,
  * `without_noise`): noise phrases dropped wherever they start, the longest
  * first, then places from the end, never down to nothing (the last word
- * stays).
+ * stays). The matcher tries the names before the places go, so only the
+ * noise can cut a line that is a name (`cut(w, noise, [])`).
  */
 export function cut(w: string[], noise: string[][], places: string[][]): string[] {
   const byLength = (a: string[], b: string[]): number => b.length - a.length;
@@ -408,9 +406,7 @@ export function buildPacks(inputs: Inputs): { packs: Map<string, Pack>; report: 
       short: 0,
       collisions: [],
       uncut: [],
-      sharedDomains: [],
       droppedNoise: [],
-      droppedPlaces: [],
       droppedNames: 0,
       cutNames: [],
       cappedNames: [],
@@ -474,18 +470,16 @@ export function buildPacks(inputs: Inputs): { packs: Map<string, Pack>; report: 
     // ids slugging alike keep the first.
     const unique = merchants.filter((m, i) => i === 0 || merchants[i - 1]?.id !== m.id);
 
-    // Noise and places that would cut a pack's own names (ADR-0007): Il
-    // Conto's matcher drops noise words anywhere and places from the end of
-    // a line, so a line that is exactly a name like that cleans to less.
-    // That is harmless when what is left is another of its names; an alias
-    // goes; the brand's own name gets what is left as a name too when that
-    // can't be confused (Fisker Inc: `fisker`); else it is reported (`uncut`:
-    // Old Chicago cleans to `old`), and the noise and places stay: the
-    // country's cities matter to every line, one brand to a few. Il Conto's
-    // matcher would need to try a name before cutting it.
+    // Noise that would cut a pack's own names (ADR-0007): Il Conto's
+    // matcher drops noise words anywhere, so a line that is exactly a name
+    // like that cleans to less. Places don't: it tries a name before its
+    // trailing places go (Il Conto's ADR-1130, amended 2026-12-01). That is
+    // harmless when what is left is another of its names; an alias goes;
+    // the brand's own name gets what is left as a name too when that can't
+    // be confused (Fisker Inc: `fisker`); else it is reported (`uncut`), and
+    // the noise stays.
     const noiseList = [...lists.globalNoise, ...country.noise];
     const noiseWords = noiseList.map(words);
-    const placeWords = country.places.map(words);
     const owners = new Map<string, Set<string>>();
     for (const m of unique) for (const n of m.names) {
       const k = nameKey(n);
@@ -495,7 +489,7 @@ export function buildPacks(inputs: Inputs): { packs: Map<string, Pack>; report: 
       const keys = new Set(m.names.map(nameKey));
       for (const name of [...m.names]) {
         const w = words(name);
-        const left = cut(w, noiseWords, placeWords);
+        const left = cut(w, noiseWords, []);
         const leftKey = left.join(' ');
         if (leftKey === w.join(' ') || keys.has(leftKey)) continue;
         if (nameKey(name) !== nameKey(m.brand)) {
@@ -514,10 +508,10 @@ export function buildPacks(inputs: Inputs): { packs: Map<string, Pack>; report: 
       }
     }
     // A brand that would clean to another merchant's name would be matched
-    // to the wrong shop: the noise words and places that cut it are left out
-    // of this pack (Petro-Canada would be Petro without CANADA a place).
+    // to the wrong shop: the noise words that cut it are left out of this
+    // pack. (A website several brands share needs nothing: Il Conto's
+    // matcher takes the brand it spells, else lets the names decide.)
     const droppedNoise = new Set<number>();
-    const droppedPlaces = new Set<number>();
     for (const u of cReport.uncut) {
       if (u.sharedWith.length === 0) continue;
       const w = words(u.name);
@@ -527,33 +521,9 @@ export function buildPacks(inputs: Inputs): { packs: Map<string, Pack>; report: 
           cReport.droppedNoise.push({ word: noiseList[i] ?? '', because: u.merchant });
         }
       });
-      let rest = w.filter((x) => !noiseWords.some((n) => n.length === 1 && n[0] === x));
-      for (;;) {
-        const i = placeWords.findIndex((p, j) => !droppedPlaces.has(j) && rest.length > p.length && endsWith(rest, p));
-        if (i < 0) break;
-        droppedPlaces.add(i);
-        cReport.droppedPlaces.push({ place: country.places[i] ?? '', because: u.merchant });
-        rest = rest.slice(0, rest.length - (placeWords[i]?.length ?? 0));
-      }
     }
     const noise = noiseList.filter((_, i) => !droppedNoise.has(i));
-    const places = country.places.filter((_, i) => !droppedPlaces.has(i));
-
-    // A website several items give (Amazon Fresh's amazon.com) stays only with
-    // the one whose brand it spells (Amazon), else with none: Il Conto's
-    // matcher stops at a domain several shops share.
-    const domainOwners = new Map<string, Merchant[]>();
-    for (const m of unique) for (const d of m.domains) domainOwners.set(d, [...(domainOwners.get(d) ?? []), m]);
-    for (const [domain, owners] of domainOwners) {
-      if (owners.length < 2) continue;
-      const label = domain.split('.')[0] ?? '';
-      const items = new Set(owners.map((m) => m.wikidata ?? m.id));
-      if (items.size < 2) continue;
-      const spelled = owners.filter((m) => nameKey(m.brand).replace(/ /g, '') === label.replace(/-/g, ''));
-      const keep = spelled.length === 1 ? spelled[0] : undefined;
-      for (const m of owners) if (m !== keep) m.domains = m.domains.filter((d) => d !== domain);
-      cReport.sharedDomains.push({ domain, kept: keep?.id ?? null, dropped: owners.filter((m) => m !== keep).map((m) => m.id) });
-    }
+    const places = country.places;
 
     const ids = new Set(unique.map((m) => m.id));
     const byQid = new Map(unique.filter((m) => m.wikidata !== undefined).map((m) => [m.wikidata, m.id]));
