@@ -1,0 +1,121 @@
+# ilconto-merchants
+
+Builds [Il Conto](../ilconto)'s merchant packs: one file per country that
+turns a card line (`SQ *BLUE BOTTLE 1234 VANCOUVER`, `WAL-MART #3051`) into a
+payee and a kind of shop, so Il Conto can suggest a payee and a category
+without anyone writing a rule. Il Conto's side is its ADR-1130 and its merchant
+pack design (`docs/superpowers/specs/2026-11-29-merchant-pack-design.md`,
+section 11 for this repository); this repository's own decisions are in
+[docs/adr](docs/adr/README.md).
+
+The packs come from public, open data only:
+
+- the [Name Suggestion Index](https://github.com/osmlab/name-suggestion-index)'s
+  curated brand files (BSD-3-Clause), at the release the lockfile pins, never
+  the names it collects from OpenStreetMap (ADR-0002);
+- [Wikidata](https://www.wikidata.org/)'s labels, aliases and official
+  websites (CC0-1.0);
+- the merchant category code list of
+  [greggles/mcc-codes](https://github.com/greggles/mcc-codes) (public domain);
+- Il Conto's own lists in [lists/](lists) (CC0-1.0): kinds of shop, NSI paths
+  to kinds, MCC to kinds, each country's noise words and places, payment
+  processors, the stoplist, online merchants and overrides.
+
+Licences: the code is AGPL-3.0-or-later ([LICENSE](LICENSE)), the lists and
+golden sets CC0-1.0 ([LICENSES/CC0-1.0.txt](LICENSES/CC0-1.0.txt)), the packs
+`BSD-3-Clause AND CC0-1.0` with NSI's notice in each ([NOTICE](NOTICE)).
+
+## Running it
+
+Needs Node 24, and for the checks a build of the pinned Il Conto (Rust; the
+first run builds it once from `../ilconto`).
+
+```sh
+npm ci
+npm run typecheck
+npm test                      # the Il Conto tests skip without its binary
+scripts/ilconto-bin.sh        # builds (once) and prints the pinned Il Conto's binary
+ILCONTO_BIN=$(scripts/ilconto-bin.sh) npm test
+
+scripts/build.sh --out release [--previous <published release>] [--countries CA,US]
+```
+
+`scripts/build.sh` is the whole run (ADR-0001): it reads NSI from
+`node_modules`, fetches Wikidata (politely: one request at a time, 50 items
+each, `maxlag`, a User-Agent naming only the project, ADR-0005; kept in
+`work/` for the day) and the MCC list, builds a pack per country (CA, US,
+AU, NZ, IT, FR, DE, LU, GB), runs every pack through `ilconto plugin check`
+and the golden sets through `ilconto merchants match`, applies the change
+guard against `--previous`, and writes `release/`:
+
+```
+release/index.json            the signed index Il Conto's refresh reads
+release/index.json.minisig    only when given the key
+release/merchants/<cc>.json   the packs
+release/report.json, report.md  sizes, golden results, what the guard held back
+```
+
+Exit codes: 0 ready, 1 a check failed (nothing to publish), 3 a pack was held
+back by the change guard (more than 5% of its merchants lost or 15% changed:
+its published version is kept; rerun with `--accept-large-change` once the
+change is understood).
+
+Other options: `--countries`, `--maxlag` (default 5), `--pause` (ms between
+Wikidata requests, default 6500), `--work` (the cache), `--built-at`.
+Environment: `ILCONTO_BIN`, `ILCONTO_REPO` (default `../ilconto`),
+`NODE24` (a Node 24 bin directory), `MERCHANTS_MINISIGN_KEY` or
+`MERCHANTS_MINISIGN_KEY_FILE` and `MERCHANTS_MINISIGN_PASSWORD` (signing),
+`MERCHANTS_REPOSITORY_URL` (the packs' `ilconto` source URL) and
+`MERCHANTS_CONTACT_URL` (added to the User-Agent once public).
+
+To try a release in Il Conto locally, copy `release/merchants/<cc>.json` into
+the instance's packs directory (`<packs>/merchants/<cc>.json`), or run
+`ilconto merchants match release/merchants/ca.json lines.txt` on lines of
+your own: it runs locally and sends nothing.
+
+Checking a release as Il Conto's refresh would (paths, sizes, SHA-256, the
+signature): `node src/main.ts verify release minisign.pub`.
+
+## The golden sets
+
+`golden/<cc>.jsonl`: one synthetic line per object, written by hand in the
+styles banks print, never a real statement line (ADR-0008):
+
+```json
+{"line": "WAL-MART #3051 TORONTO ON", "merchant": "walmart-q483551", "kind": "supermarket"}
+{"line": "TARGET SAVINGS TRANSFER", "none": true}
+{"line": "SHELL", "none": true, "card": false}
+```
+
+A `none` line that matches fails the run, as does a matched share below the
+published release's. Misses are listed in `report.md`.
+
+## Changing the lists
+
+Edit `lists/*.json` (each says what it holds), run the tests and a build, and
+read `report.md`: names several brands share (`collisions` in
+`report.json`), noise words and places left out because they would cut a
+pack's own names, online entries refused because their Wikidata item doesn't
+name the brand. Fix a wrong match with `lists/overrides.json` and add the line
+to the golden set. A wrong match reported from Il Conto arrives as an issue
+with the merchant id and pack version, and a made-up description.
+
+## Publishing
+
+Nothing is published yet. To publish:
+
+1. Create the public repository and push this one; enable GitHub Pages
+   (source: GitHub Actions) and an environment named `publish` with
+   required reviewers.
+2. Make the key on a trusted machine, encrypted: `minisign -G -p
+   minisign.pub -s merchants.key` (or `node src/main.ts new-key merchants`
+   for an unencrypted pair). Commit `minisign.pub` only. Put the secret key
+   file's text in the secret `MERCHANTS_MINISIGN_KEY` and its password in
+   `MERCHANTS_MINISIGN_PASSWORD`.
+3. Set the variables `ILCONTO_REPOSITORY` (Il Conto's `owner/name`, whose
+   pinned commit builds the checker), `MERCHANTS_SITE_URL` (the Pages URL),
+   and `ILCONTO_RUNNER` if the self-hosted pool is used.
+4. Run the workflow by hand once; check the site's `index.json`.
+5. In Il Conto, compile in the site's URL and the public key's base64 line:
+   `DEFAULT_MERCHANTS_URL` and `DEFAULT_MERCHANTS_KEY` in
+   `crates/datapacks/src/repositories.rs`.
