@@ -34,3 +34,4 @@
 {"line": "CARD PAYMENT TO THE CROWN AND ANCHOR YORK", "mcc": "5812", "kind": "restaurant"}
 {"line": "TESCO PFS 1234 LONDON", "mcc": "5541", "merchant": "tesco-q487494", "kind": "fuel"}
 {"line": "CASH WITHDRAWAL HIGH STREET 0042", "mcc": "6011", "none": true}
+{"line": "BIOCOOP 0042 PARIS", "place_country": "FR", "merchant": "biocoop-q2904039", "country": "FR", "note": "the bank states France"}

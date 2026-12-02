@@ -71,7 +71,7 @@ Environment: `ILCONTO_BIN`, `ILCONTO_REPO` (default `../ilconto`),
 
 To try a release in Il Conto locally, copy `release/merchants/<cc>.json` into
 the instance's packs directory (`<packs>/merchants/<cc>.json`), or run
-`ilconto merchants match release/merchants/ca.json lines.txt` on lines of
+`ilconto merchants match --pack release/merchants/ca.json lines.txt` on lines of
 your own: it runs locally and sends nothing.
 
 Checking a release as Il Conto's refresh would (paths, sizes, SHA-256, the
@@ -93,6 +93,23 @@ styles banks print, never a real statement line (ADR-0008):
 `mcc` is the bank's merchant category code and `type` the transaction type
 (an OFX `TRNTYPE`, a CAMT code, deciding whether it is a card line): each
 line goes to `ilconto merchants match` as an import gives it.
+
+Lines that cross a border (Il Conto ADR-1238) say where they were paid, and
+`country` names the pack expected to know the shop:
+
+```json
+{"line": "CARREFOUR 1234 METZ", "place_country": "FR", "merchant": "carrefour-q217599", "country": "FR"}
+{"line": "FARM BOY 1234 OTTAWA ON", "currency": "CAD", "merchant": "farm-boy-q5435469", "country": "CA"}
+{"line": "BIOCOOP 0042 METZ FRA", "merchant": "biocoop-q2904039", "country": "FR"}
+```
+
+`place_country` is the merchant's country the bank states, `currency` the
+currency charged (`account_currency` defaults to the golden file's
+country's). Each file runs with its own country's pack first and every
+other built pack "abroad", as an instance holding them all: a stated
+country first, then the file's, then the guesses (every country using a
+foreign currency, which must agree, and a country code ending the line),
+a guess counting only on a strong match.
 
 A `none` line that matches fails the run, as does a matched share below the
 published release's. Misses are listed in `report.md`.

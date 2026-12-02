@@ -43,3 +43,4 @@
 {"line": "CASH WITHDRAWAL 0042 BEAVER POND", "mcc": "6011", "none": true}
 {"line": "SHELL", "type": "POS", "merchant": "shell-q110716465", "kind": "fuel"}
 {"line": "SHELL", "type": "XFER", "none": true}
+{"line": "ASDA 1234 LEEDS", "currency": "GBP", "merchant": "asda-q297410", "country": "GB", "note": "paid in pounds"}

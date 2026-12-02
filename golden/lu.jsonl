@@ -22,3 +22,7 @@
 {"line": "BRASSERIE DE LA MOSELLE REMICH", "mcc": "5812", "kind": "restaurant"}
 {"line": "CACTUS 1234 BERTRANGE", "mcc": "5541", "merchant": "cactus-q466918", "kind": "fuel"}
 {"line": "RETRAIT BANCOMAT 0042 GARE", "mcc": "6011", "none": true}
+{"line": "CARREFOUR 1234 METZ", "place_country": "FR", "merchant": "carrefour-q217599", "country": "FR", "note": "the bank states France: France's pack first"}
+{"line": "BIOCOOP 0042 METZ FRA", "merchant": "biocoop-q2904039", "country": "FR", "note": "the line ends in FRA"}
+{"line": "ALNATURA 1234 SAARBRUECKEN DEU", "merchant": "alnatura-q876811", "country": "DE", "note": "the line ends in DEU"}
+{"line": "BIOCOOP 0042 METZ", "none": true, "note": "paid in euros from a euro account, nothing stated: no guess"}

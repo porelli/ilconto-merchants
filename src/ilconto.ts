@@ -30,32 +30,46 @@ export interface Matched {
     tier: string;
     processor: string | null;
     alike: number;
+    /** The country whose pack knew it (Il Conto ADR-1238), and why it was tried there. */
+    country?: string | null;
+    why?: { by: string; currency?: string; written?: string } | null;
   };
 }
 
-/** A line as an import gives it: the description, and if known the bank's merchant category code and the transaction type (an OFX `TRNTYPE`, a CAMT code). */
+/**
+ * A line as an import gives it: the description, and if known the bank's
+ * merchant category code, the transaction type (an OFX `TRNTYPE`, a CAMT
+ * code), the merchant's country the bank states, and the currency charged
+ * against the account's (Il Conto ADR-1238).
+ */
 export interface MatchInput {
   description: string;
   mcc?: string;
   kind?: string;
+  place_country?: string;
+  currency?: string;
+  account_currency?: string;
 }
 
 /**
- * `ilconto merchants match --json <pack> <lines>`, each line's answer in
- * order. The lines go as JSON objects (Il Conto 36d89a1 on): a line's own
- * `kind` decides whether it is a card line, else `card` does.
+ * `ilconto merchants match --json --pack <pack> [--abroad <other>...] <lines>`,
+ * each line's answer in order: `pack` is the account's country's, `abroad`
+ * the other countries' packs, asked for a line's stated or guessed country
+ * (Il Conto ADR-1238). The lines go as JSON objects (Il Conto 36d89a1 on):
+ * a line's own `kind` decides whether it is a card line, else `card` does.
  */
-export function match(bin: string, pack: string, lines: (string | MatchInput)[], card: boolean): Matched[] {
+export function match(bin: string, pack: string, lines: (string | MatchInput)[], card: boolean, abroad: string[] = []): Matched[] {
   if (lines.length === 0) return [];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ilconto-merchants-'));
   try {
     const file = path.join(dir, 'lines.jsonl');
     const objects = lines.map((l) => {
-      const { description, mcc, kind } = typeof l === 'string' ? { description: l } : l;
-      return JSON.stringify({ description, mcc, kind });
+      const input: MatchInput = typeof l === 'string' ? { description: l } : l;
+      const { description, mcc, kind, place_country, currency, account_currency } = input;
+      return JSON.stringify({ description, mcc, kind, place_country, currency, account_currency });
     });
     fs.writeFileSync(file, `${objects.join('\n')}\n`);
-    const args = ['merchants', 'match', '--json', ...(card ? [] : ['--not-card']), pack, file];
+    const args = ['merchants', 'match', '--json', ...(card ? [] : ['--not-card']), '--pack', pack, ...abroad.flatMap((a) => ['--abroad', a]), file];
     const out = execFileSync(bin, args, { encoding: 'utf8', env: isolated(), maxBuffer: 64 * 1024 * 1024 });
     const answers = out.trim().split('\n').filter(Boolean).map((l) => JSON.parse(l) as Matched);
     if (answers.length !== lines.length) throw new Error(`ilconto answered ${answers.length} lines of ${lines.length}`);

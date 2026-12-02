@@ -103,7 +103,9 @@ export async function build(argv: string[]): Promise<number> {
       log(`FAIL ${p.country}: ${checked.output}`);
     }
     const lines = readGolden(path.join(ROOT, 'golden', `${p.pack.id}.jsonl`));
-    const result: GoldenResult & { previous?: number } = runGolden(bin, file, lines);
+    const out = values.out;
+    const abroad = placed.filter((o) => o !== p).map((o) => path.join(out, 'merchants', `${o.pack.id}.json`));
+    const result: GoldenResult & { previous?: number } = runGolden(bin, file, lines, abroad);
     const before = previous.report?.golden?.[p.country]?.share;
     if (before !== undefined) result.previous = before;
     golden[p.country] = result;
