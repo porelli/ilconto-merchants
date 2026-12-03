@@ -264,10 +264,12 @@ class Shops:
         if exact:
             return sorted(set(exact)), "exact"
         if letters(k) >= CITY_PREFIX_LETTERS:
-            found = {c for kk in self.keys if kk.startswith(k) and kk != k for c in self.cities[kk]}
-            names = {key(self.city_names[c]) for c in found}
-            if len(names) == 1:
-                return sorted(found), "cut"
+            # One name the place starts, which every other name it starts
+            # begins with: its cities (North Vancouver the city and the
+            # district, and an `addr:city` "North Vancouver City") all tried.
+            starts = sorted((kk for kk in self.keys if kk.startswith(k) and kk != k), key=len)
+            if starts and all(kk.startswith(starts[0]) for kk in starts):
+                return sorted({c for kk in starts for c in self.cities[kk]}), "cut"
         return [], "none"
 
     def find_city_or_cut(self, place: str) -> tuple[list[int], str]:

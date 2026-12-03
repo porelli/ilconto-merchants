@@ -83,8 +83,10 @@ most card lines (lines in other currencies are counted, not summed;
    accents and case off, words of letters and digits) against every name
    of the shops files' cities (`name`, `name:en`, `name:fr`, `alt_name`,
    `official_name`, `short_name`, the `addr:city` spellings), exactly;
-   else the one city whose key starts with it, for a place of 8 letters
-   or more (`cut`). Then, counted apart, the same after cutting one
+   else, for a place of 8 letters or more (`cut`), the one name it
+   starts, or the shortest when every other name it starts begins with
+   that one (`NORTH VANCOUV`: North Vancouver the city and the district,
+   and an `addr:city` "North Vancouver City", all tried). Then, counted apart, the same after cutting one
    trailing province or country code (`VANCOUVER BC`): B5.6 doesn't do
    this. The place's country is the stated `place_country`, else the
    account's, else the files' (CA).

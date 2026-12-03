@@ -11,6 +11,9 @@
 #
 # Environment: SHOPS_COUNTRY (CA), SHOPS_REGION (Geofabrik path,
 # north-america/canada), SHOPS_KEEP_EXTRACT=1 keeps the extract on the host.
+# A country's extract can instead be fetched as its sub-regions, three at
+# a time, by fetch-parts.sh on the host beforehand (under nohup); this
+# script then finds the merged file in place and skips the download.
 set -euo pipefail
 
 target=${1:?usage: run-on-host.sh <ssh target> [ssh options...]}
@@ -40,6 +43,8 @@ fi
 docker build -q -t $image code >/dev/null
 run() { docker run --rm --cpus 8 --user \$(id -u):\$(id -g) -v $remote:/w -w /w $image nice -n 10 "\$@"; }
 extract_date=\$(run osmium fileinfo -g header.option.osmosis_replication_timestamp "\$pbf" | cut -c1-10)
+# A merged extract (fetch-parts.sh) has no replication header: its newest object.
+[ -n "\$extract_date" ] || extract_date=\$(run osmium fileinfo -e -g data.timestamp.last "\$pbf" | cut -c1-10)
 run osmium tags-filter --overwrite -o extract/shops.osm.pbf "\$pbf" \
   nwr/shop nwr/amenity=restaurant,cafe,fast_food,fuel,bar,pub,pharmacy,ice_cream,marketplace,car_rental,cinema
 run osmium tags-filter --overwrite -o extract/bounds.osm.pbf "\$pbf" r/boundary=administrative
