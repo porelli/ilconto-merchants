@@ -4,8 +4,8 @@ ilconto-merchants: the builder of Il Conto's merchant packs
 Licences
 --------
 
-- The builder's code (src/, tests/, scripts/, .github/): GNU Affero General
-  Public License, version 3 or later (LICENSE).
+- The builder's code (src/, tests/, scripts/, tools/, .github/): GNU Affero
+  General Public License, version 3 or later (LICENSE).
 - Il Conto's own lists (lists/) and the golden sets (golden/): CC0-1.0
   (LICENSES/CC0-1.0.txt), so other tools may reuse them.
 - The packs it publishes (merchants/<cc>.json): "BSD-3-Clause AND CC0-1.0",

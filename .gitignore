@@ -5,3 +5,4 @@
 /work/
 *.key
 !tests/**/*.key.example
+__pycache__/

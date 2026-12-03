@@ -124,6 +124,18 @@ name the brand. Fix a wrong match with `lists/overrides.json` and add the line
 to the golden set. A wrong match reported from Il Conto arrives as an issue
 with the merchant id and pack version, and a made-up description.
 
+## The shops prototype
+
+`tools/` holds a measurement made before Il Conto builds local shops from
+OpenStreetMap (its design of 2026-12-03, part B, ADR-1251, proposed):
+`tools/shops-prototype/run-on-host.sh <ssh target>` builds one country's
+shops files on a build host (Geofabrik's extract, osmium, a city per
+shop) into `out/shops-prototype/` (git-ignored: OpenStreetMap data, under
+the ODbL 1.0, never mixed with the packs' sources), and
+[tools/measure-shops](tools/measure-shops/README.md) measures, on a
+household's own Il Conto, how many of its card lines they would name.
+Neither is part of the packs' build.
+
 ## Publishing
 
 Nothing is published yet. To publish:
