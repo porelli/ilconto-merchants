@@ -51,16 +51,17 @@ ACCOUNTS = [
     {"id": "a2", "kind": "asset", "country": "CA", "currency": "CAD"},
     {"id": "a3", "kind": "investment", "country": "CA", "currency": "CAD"},
 ]
-PAYEES = [{"id": "p1", "name": "Cafe Lumiere", "archived": False}]
+PAYEES = [{"id": "p1", "name": "Cafe Lumiere", "archived": False},
+          {"id": "p2", "name": "Sam Example", "archived": False}]
 
 
 def tx(i, desc, amount, place=None, account="a1", payee=None, mcc=None, kind="withdrawal",
-       transfer=None, place_country=None, date="2026-06-01"):
+       transfer=None, place_country=None, date="2026-06-01", mark=None):
     return {
         "id": f"t{i}", "account_id": account, "kind": kind, "status": "posted", "date": date,
         "amount": amount, "currency": "CAD", "description": desc, "original_description": desc,
         "place": place, "place_country": place_country, "payee_id": payee, "mcc": mcc,
-        "transfer_id": transfer, "splits": [], "tag_ids": [],
+        "transfer_id": transfer, "transfer_mark": mark, "splits": [], "tag_ids": [],
     }
 
 
@@ -83,6 +84,24 @@ TXS = [
     tx(16, "OLD LINE", "-5.00", "MAPLEFIELD", date="2020-01-01"),          # too old
 ]
 
+# No place stated (as in every import so far): the city read from the end
+# of the description, and lines the account rule took that aren't shops.
+TXS_NO_PLACE = [
+    tx(21, "CORNER GROCER NORTH BROOKHAV", "-21.00"),                      # cut city at the end
+    tx(22, "CAFE LUMIERE LAKEVIEW ON", "-4.00"),                           # after a province code
+    tx(23, "BOULANGERIE EXEMPLAIRE MAPLEFIELD 0042", "-6.00"),             # store number passed over
+    tx(24, "SOMEWHERE UNKNOWN", "-9.00"),                                  # no city
+    tx(25, "INTERAC RETAIL PURCHASE CAFE LUMIERE MAPLEFIELD", "-3.50", account="a2"),  # a debit purchase
+    tx(26, "CAFE LUMIERE MAPLEFIELD", "-3.00", payee="p1"),               # agrees with payee
+    tx(27, "PAD THAI HOUSE", "-15.00"),                                    # kept, no city
+    tx(28, "INTERAC E-TRANSFER SAM", "-50.00", account="a2"),              # e-Transfer
+    tx(29, "BPAY EXAMPLE SUPER 123456", "-80.00", account="a2"),           # bill payment
+    tx(30, "MONTHLY ACCOUNT FEE", "-4.95", account="a2"),                  # fee
+    tx(31, "PURCHASE INTEREST", "-12.34"),                                 # interest
+    tx(32, "TRANSFER TO SAVINGS 1234", "-200.00", account="a2"),           # own account
+    tx(33, "E-TRANSFER SAM", "-25.00", account="a2", payee="p2", mark={"type": "external"}),
+]
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -98,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/v1/payees":
             return self.send(200, PAYEES)
         if u.path == "/api/v1/transactions":
-            rows = [t for t in TXS if q["from"][0] <= t["date"] <= q["to"][0]]
+            rows = [t for t in self.server.txs if q["from"][0] <= t["date"] <= q["to"][0]]
             start = int(q.get("cursor", ["0"])[0])
             size = 5  # pages of five, to test the cursor
             page = {"items": rows[start:start + size], "total": len(rows)}
@@ -124,9 +143,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class MeasureTest(unittest.TestCase):
+    TXS = TXS
+
     @classmethod
     def setUpClass(cls):
         cls.server = HTTPServer(("127.0.0.1", 0), Handler)
+        cls.server.txs = cls.TXS
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.url = f"http://127.0.0.1:{cls.server.server_port}"
 
@@ -178,7 +200,7 @@ class MeasureTest(unittest.TestCase):
     def test_prints_nothing_about_a_transaction(self):
         _, out, _ = self.run_tool()
         text = out.lower()
-        for t in TXS:
+        for t in self.TXS:
             for value in (t["description"], t["place"], t["amount"].lstrip("-")):
                 if value and len(value) > 2:
                     self.assertNotIn(value.lower(), text)
@@ -186,7 +208,8 @@ class MeasureTest(unittest.TestCase):
             self.assertNotIn(s[1].lower(), text)
         for c in SHOPS["cities"]:
             self.assertNotIn(c["name"].lower(), text)
-        self.assertNotIn(PAYEES[0]["name"].lower(), text)
+        for p in PAYEES:
+            self.assertNotIn(p["name"].lower(), text)
 
     def test_the_sample_stays_private(self):
         _, _, sample = self.run_tool()
@@ -202,6 +225,71 @@ class MeasureTest(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.run_tool(token="ilc_wrong")
         self.assertEqual(str(e.exception), "Il Conto answered 401 to GET /api/v1/accounts")
+
+
+class DescriptionCityTest(MeasureTest):
+    """The same checks, privacy included, on lines with no stated place."""
+    TXS = TXS_NO_PLACE
+
+    def test_counts(self):
+        code, out, _ = self.run_tool()
+        self.assertEqual(code, 0)
+        r = json.loads(out)
+        self.assertEqual(r["card_transactions"], 7)
+        self.assertEqual(r["not_card_lines"]["description_says"], {
+            "e_transfer": 1, "bill_payment": 1, "fee": 1, "interest": 1, "transfer_to_own_account": 1})
+        self.assertEqual(r["not_card_lines"]["marked_as_moved_outside_il_conto"], 1)
+        self.assertEqual(r["payee_id_seen"], {
+            "payees_listed": 2, "all_lines_read": 2, "card_lines": 1,
+            "not_card_lines_by_reason": {"marked_as_moved": 1}})
+        self.assertEqual(r["with_place"]["count"], 0)
+        self.assertEqual(r["no_payee_no_merchant_without_place"]["count"], 6)
+        d = r["of_those_without_place_city_from_description"]
+        self.assertEqual(d["city_found_by"], {
+            "cut": 1, "exact_after_cutting_a_province_code": 1, "exact": 2, "none": 2})
+        self.assertEqual(d["city_found"]["count"], 4)
+        self.assertEqual(d["city_not_in_shops_files"]["count"], 2)
+        self.assertEqual(d["shop_candidate"]["count"], 4)
+        self.assertEqual(d["tiers"], {"exact": 4})
+        self.assertEqual(r["share_of_all_card_lines_given_a_shop_by_description_city"]["count"],
+                         round(4 / 7, 4))
+        self.assertEqual(r["share_of_all_card_lines_given_a_shop"]["count"], 0)
+        self.assertEqual(r["check_against_existing_payees"]["candidates_by_description_city"], {"agrees": 1})
+
+    def test_the_sample_stays_private(self):
+        _, _, sample = self.run_tool()
+        self.assertEqual(stat.S_IMODE(os.stat(sample).st_mode), 0o600)
+        with open(sample, encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertEqual(sorted(c["candidate"] for c in data["candidates"]),
+                         ["Boulangerie Exemplaire", "Café Lumiere", "Café Lumière", "Corner Grocer"])
+        self.assertTrue(all(c["place_from"] == "the city at the end of the description"
+                            for c in data["candidates"]))
+
+
+class NotShopTest(unittest.TestCase):
+    def test_patterns(self):
+        cases = {
+            "INTERAC E-TRANSFER SAM": "e_transfer", "E TRANSFER AUTODEPOSIT": "e_transfer",
+            "SEND E-TFR ***ABC": "e_transfer", "BPAY 12345 EXAMPLE": "bill_payment",
+            "ONLINE BILL PAYMENT HYDRO": "bill_payment", "PRE-AUTHORIZED DEBIT INSURER": "bill_payment",
+            "SERVICE CHARGE": "fee", "OVERDRAFT INTEREST": "fee", "CASH ADVANCE INTEREST": "interest",
+            "MB-TRANSFER TO 1234": "transfer_to_own_account", "XFER TO CHEQUING": "transfer_to_own_account",
+            "INTERAC RETAIL PURCHASE SHOP": None, "PAD THAI HOUSE": None, "THE TRANSFERENCE CAFE": None,
+            "SQ *COFFEE BAR": None,
+        }
+        for text, want in cases.items():
+            self.assertEqual(m.not_shop(text), want, text)
+
+    def test_city_from_description(self):
+        shops = m.Shops([])
+        shops.cities = {"maplefield": [0], "north brookhavenshire": [1]}
+        shops.keys = sorted(shops.cities)
+        self.assertEqual(m.city_from_description(shops, "SHOP NORTH BROOKHAV"), ("north brookhav", "cut"))
+        self.assertEqual(m.city_from_description(shops, "SHOP MAPLEFIELD ON 0042"),
+                         ("maplefield", "exact_after_cutting_a_province_code"))
+        self.assertEqual(m.city_from_description(shops, "MAPLEFIELD"), (None, "none"))  # nothing before it
+        self.assertEqual(m.city_from_description(shops, "SHOP ELSEWHERE"), (None, "none"))
 
 
 class TextTest(unittest.TestCase):

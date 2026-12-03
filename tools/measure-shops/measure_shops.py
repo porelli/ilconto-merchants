@@ -5,7 +5,9 @@
 Run on the Il Conto server with a personal API token: it reads the last
 months of transactions through Il Conto's API (never the database), tries
 each card line with a stated place against the prototype shops files the
-way Il Conto's design of 2026-12-03 (B5.6) would, and prints aggregate
+way Il Conto's design of 2026-12-03 (B5.6) would, and, counted apart, each
+line without one with the city at the end of its description (the
+design's weaker clue, question 4), and prints aggregate
 numbers only: counts and shares, never a transaction, payee, amount or
 place. A sample of at most 50 candidate matches is written to a local
 file (mode 600) for the household to review on the server; it is never
@@ -25,6 +27,7 @@ import datetime as dt
 import glob
 import json
 import os
+import re
 import sys
 import unicodedata
 import urllib.error
@@ -51,6 +54,26 @@ TRAILING_CODES = {
     "nl", "nf", "yt", "nt", "nu",
 }
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Lines the account rule would call card lines that aren't paid at a shop,
+# by their description, first pattern that matches. Il Conto's transfer
+# signs (crates/rules/src/sorting.rs TRANSFER_SIGNS) less `interac`, which
+# Canadian debit purchases carry too ("INTERAC RETAIL PURCHASE", a noise
+# word in lists/countries.json), with e-Transfers counted apart.
+NOT_SHOP = [
+    ("e_transfer", re.compile(
+        r"\b(e-?\s?transfers?|e-?tfr|etrf|autodeposit|virement\s+interac|send\s+money)\b", re.I)),
+    ("bill_payment", re.compile(
+        r"\b(bpay|bill\s*(payment|pmt|pay)|pay\s*bill|online\s+(bill\s+)?payment|pre-?authori[sz]ed"
+        r"|paiement\s+de\s+facture|payment\s*-?\s*thank\s+you|pmt)\b", re.I)),
+    ("fee", re.compile(
+        r"\b(fees?|service\s+charge|nsf|overdraft|od\s+charge|frais|annual\s+charge)\b", re.I)),
+    ("interest", re.compile(r"\b(interest|int[eé]r[eê]ts?)\b", re.I)),
+    ("transfer_to_own_account", re.compile(
+        r"\b(transfers?|xfer|tfr|virements?|sweep|withdrawal\s+to|deposit\s+from|to\s+(savings|chequing|checking))\b",
+        re.I)),
+]
+# A place read from the end of the description: at most this many words.
+DESCRIPTION_CITY_WORDS = 3
 
 
 # ---------------------------------------------------------------- text
@@ -284,6 +307,33 @@ class Shops:
         return [], "none"
 
 
+def not_shop(description: str) -> str | None:
+    """The first NOT_SHOP pattern the description matches."""
+    return next((name for name, pattern in NOT_SHOP if pattern.search(description)), None)
+
+
+def city_from_description(shops: Shops, description: str) -> tuple[str | None, str]:
+    """The design's weaker clue (2026-12-03, question 4): a city the bank
+    wrote at the end of the card description ("SOME SHOP TORONTO ON",
+    "SOME SHOP NORTH VANCOUV"). Store numbers and one province or
+    country code at the end are passed over; then the last three, two or
+    one words, longest first, are looked up as a stated place is (exactly,
+    or cut short for 8 letters or more). A word must stay before the
+    city. The words as written, to be cut from the line, and how found."""
+    w = words(description)
+    while w and any(c.isnumeric() for c in w[-1]):
+        w = w[:-1]
+    cut_code = len(w) > 1 and w[-1] in TRAILING_CODES
+    if cut_code:
+        w = w[:-1]
+    for n in range(min(DESCRIPTION_CITY_WORDS, len(w) - 1), 0, -1):
+        place = " ".join(w[-n:])
+        found, how = shops.find_city(place)
+        if found:
+            return place, how + ("_after_cutting_a_province_code" if cut_code else "")
+    return None, "none"
+
+
 def resolve(found: list[dict]):
     """One shop; several of one brand item: that one; several of one kind:
     the kind alone; else ambiguous (matcher.rs `resolve`)."""
@@ -411,7 +461,7 @@ class Api:
             url += "?" + urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
         req = urllib.request.Request(url, headers={
             "Authorization": f"Bearer {self.token}", "Accept": "application/json",
-            "User-Agent": "ilconto-measure-shops/0.1",
+            "User-Agent": "ilconto-measure-shops/0.2",
         })
         self.calls += 1
         try:
@@ -483,6 +533,28 @@ def agrees(payee: str, shop: str) -> bool:
     return a == b or a.startswith(b) or b.startswith(a) or jaro_winkler(a, b) >= 0.9
 
 
+def not_card(t: dict, acct: dict) -> str | None:
+    """Why a line isn't a card line, or None for one: a line with an MCC
+    is; else a withdrawal, not a transfer, in a credit card or bank
+    account, whose description doesn't say it's an e-Transfer, a bill
+    payment, a fee, interest or a transfer (NOT_SHOP)."""
+    if t.get("mcc"):
+        return None
+    if t["kind"] != "withdrawal":
+        return "not_a_withdrawal"
+    if t.get("transfer_id"):
+        return "transfer"
+    if t.get("transfer_mark"):
+        return "marked_as_moved"
+    if acct.get("kind") not in CARD_ACCOUNTS:
+        return "other_account_kind"
+    said = not_shop(t.get("original_description") or "")
+    return "description_" + said if said else None
+
+
+SOURCES = {"stated": "the place the source stated", "description": "the city at the end of the description"}
+
+
 def measure(api: Api, shops: Shops, cleaner: Cleaner, months: int, today: dt.date, sample_path: str) -> dict:
     accounts = {a["id"]: a for a in api.get("/api/v1/accounts")}
     payees = {p["id"]: p["name"] for p in api.get("/api/v1/payees")}
@@ -490,14 +562,18 @@ def measure(api: Api, shops: Shops, cleaner: Cleaner, months: int, today: dt.dat
     rows = list(transactions(api, start, today))
     card = []
     kinds = collections.Counter()
+    excluded = collections.Counter()
+    payee_seen = collections.Counter()
     for t in rows:
         acct = accounts.get(t["account_id"]) or {}
         kinds[acct.get("kind", "unknown")] += 1
-        is_card = bool(t.get("mcc")) or (
-            t["kind"] == "withdrawal" and not t.get("transfer_id") and not t.get("transfer_mark")
-            and acct.get("kind") in CARD_ACCOUNTS
-        )
-        if is_card:
+        why = not_card(t, acct)
+        if t.get("payee_id"):
+            payee_seen["all_lines_read"] += 1
+            payee_seen[why or "card_lines"] += 1
+        if why:
+            excluded[why] += 1
+        else:
             card.append((t, acct))
     currencies = collections.Counter(t["currency"] for t, _ in card)
     main_currency = currencies.most_common(1)[0][0] if currencies else None
@@ -505,11 +581,51 @@ def measure(api: Api, shops: Shops, cleaner: Cleaner, months: int, today: dt.dat
     suggested = merchant_suggested(api, no_payee_ids)
 
     tally = Tally()
-    tiers = collections.Counter()
-    city_how = collections.Counter()
-    kinds_found = collections.Counter()
-    checks = collections.Counter()
+    tiers = {src: collections.Counter() for src in SOURCES}
+    city_how = {src: collections.Counter() for src in SOURCES}
+    kinds_found = {src: collections.Counter() for src in SOURCES}
+    checks = {src: collections.Counter() for src in SOURCES}
     sample = []
+
+    def try_place(src: str, t: dict, bucket: str, place: str, amount: float, main: bool,
+                  found_how: str | None = None) -> None:
+        """Counts, under `src`, what the shops files say of one line and
+        its place (`found_how`: how the description's city was read)."""
+        p = "" if src == "stated" else "desc_"
+        how, kind, tier, shop, fuzzy = candidate(shops, cleaner, t["original_description"], place)
+        if found_how and how != "none":
+            how = found_how
+        if bucket == "unattributed":
+            city_how[src][how] += 1
+        if how == "none":
+            tally.add(f"{p}{bucket}_city_unknown", amount, main)
+            return
+        tally.add(f"{p}{bucket}_city_found", amount, main)
+        if kind == "shop":
+            tally.add(f"{p}{bucket}_shop_candidate", amount, main)
+        elif kind == "kind":
+            tally.add(f"{p}{bucket}_kind_only", amount, main)
+        elif kind == "ambiguous":
+            tally.add(f"{p}{bucket}_ambiguous", amount, main)
+        elif fuzzy:
+            tally.add(f"{p}{bucket}_fuzzy_candidate_only", amount, main)
+        if bucket == "unattributed" and kind in ("shop", "kind"):
+            tiers[src][tier] += 1
+            kinds_found[src][(shop or {}).get("kind") or "(unmapped)"] += 1
+        if bucket == "with_payee" and (kind == "shop" or fuzzy):
+            name = (shop or fuzzy)["name"]
+            checks[src][("agrees" if agrees(payees.get(t["payee_id"], ""), name) else "differs")
+                        + ("" if kind == "shop" else "_fuzzy")] += 1
+        if bucket == "unattributed" and (kind == "shop" or fuzzy) and len(sample) < SAMPLE_MAX:
+            s = shop or fuzzy
+            sample.append({
+                "date": t["date"], "description": t["original_description"], "place": place,
+                "place_from": SOURCES[src], "amount": t["amount"], "currency": t["currency"],
+                "candidate": s["name"], "kind": s["kind"], "city": s["city"],
+                "osm": "https://www.openstreetmap.org/" + OSM_TYPES[s["ref"][0]] + "/" + s["ref"][1:],
+                "how": tier or "fuzzy (Jaro-Winkler)",
+            })
+
     for t, acct in card:
         main = t["currency"] == main_currency
         amount = abs(float(t["amount"]))
@@ -529,6 +645,18 @@ def measure(api: Api, shops: Shops, cleaner: Cleaner, months: int, today: dt.dat
             tally.add("unattributed_with_mcc", amount, main)
         place = t.get("place")
         if not place:
+            # The weaker clue, counted apart: a city at the description's end.
+            tally.add(f"{bucket}_without_place", amount, main)
+            if (t.get("place_country") or acct.get("country") or shops.country) != shops.country:
+                tally.add(f"desc_{bucket}_other_country", amount, main)
+                continue
+            found, how = city_from_description(shops, t["original_description"])
+            if not found:
+                if bucket == "unattributed":
+                    city_how["description"][how] += 1
+                tally.add(f"desc_{bucket}_city_unknown", amount, main)
+                continue
+            try_place("description", t, bucket, found, amount, main, how)
             continue
         tally.add("card_with_place", amount, main)
         tally.add(f"{bucket}_with_place", amount, main)
@@ -536,37 +664,7 @@ def measure(api: Api, shops: Shops, cleaner: Cleaner, months: int, today: dt.dat
         if country != shops.country:
             tally.add(f"{bucket}_place_other_country", amount, main)
             continue
-        how, kind, tier, shop, fuzzy = candidate(shops, cleaner, t["original_description"], place)
-        if bucket == "unattributed":
-            city_how[how] += 1
-        if how == "none":
-            tally.add(f"{bucket}_city_unknown", amount, main)
-            continue
-        tally.add(f"{bucket}_city_found", amount, main)
-        if kind == "shop":
-            tally.add(f"{bucket}_shop_candidate", amount, main)
-        elif kind == "kind":
-            tally.add(f"{bucket}_kind_only", amount, main)
-        elif kind == "ambiguous":
-            tally.add(f"{bucket}_ambiguous", amount, main)
-        elif fuzzy:
-            tally.add(f"{bucket}_fuzzy_candidate_only", amount, main)
-        if bucket == "unattributed" and kind in ("shop", "kind"):
-            tiers[tier] += 1
-            kinds_found[(shop or {}).get("kind") or "(unmapped)"] += 1
-        if bucket == "with_payee" and (kind == "shop" or fuzzy):
-            name = (shop or fuzzy)["name"]
-            checks[("agrees" if agrees(payees.get(t["payee_id"], ""), name) else "differs")
-                   + ("" if kind == "shop" else "_fuzzy")] += 1
-        if bucket == "unattributed" and (kind == "shop" or fuzzy) and len(sample) < SAMPLE_MAX:
-            s = shop or fuzzy
-            sample.append({
-                "date": t["date"], "description": t["original_description"], "place": place,
-                "amount": t["amount"], "currency": t["currency"],
-                "candidate": s["name"], "kind": s["kind"], "city": s["city"],
-                "osm": "https://www.openstreetmap.org/" + OSM_TYPES[s["ref"][0]] + "/" + s["ref"][1:],
-                "how": tier or "fuzzy (Jaro-Winkler)",
-            })
+        try_place("stated", t, bucket, place, amount, main)
 
     write_sample(sample_path, sample)
     total = tally.n["card"]
@@ -579,14 +677,43 @@ def measure(api: Api, shops: Shops, cleaner: Cleaner, months: int, today: dt.dat
             "spend_share_of_" + of: share(tally.spend[name], tally.spend[of]),
         }
 
+    def found_blocks(src: str, p: str, of: str) -> dict:
+        return {
+            "city_not_in_shops_files": block(f"{p}unattributed_city_unknown", of),
+            "city_found": block(f"{p}unattributed_city_found", of),
+            "city_found_by": dict(city_how[src]),
+            "shop_candidate": block(f"{p}unattributed_shop_candidate", of),
+            "kind_only": block(f"{p}unattributed_kind_only", of),
+            "ambiguous": block(f"{p}unattributed_ambiguous", of),
+            "fuzzy_candidate_only": block(f"{p}unattributed_fuzzy_candidate_only", of),
+            "tiers": dict(tiers[src]),
+            "kinds": dict(kinds_found[src].most_common()),
+        }
+
+    said = {k[len("description_"):]: v for k, v in excluded.items() if k.startswith("description_")}
     return {
-        "tool": "ilconto measure-shops 0.1",
+        "tool": "ilconto measure-shops 0.2",
         "months": months,
         "shops_files": shops.files,
         "transactions_read": len(rows),
         "transactions_by_account_kind": dict(kinds),
         "card_transactions": total,
-        "card_rule": "a withdrawal, not a transfer, in a credit card or bank account, or any line with an MCC",
+        "card_rule": "a withdrawal, not a transfer, in a credit card or bank account, whose description "
+                     "doesn't say e-Transfer, bill payment, fee, interest or transfer; or any line with an MCC",
+        "not_card_lines": {
+            "not_a_withdrawal": excluded["not_a_withdrawal"],
+            "transfer": excluded["transfer"],
+            "marked_as_moved_outside_il_conto": excluded["marked_as_moved"],
+            "other_account_kind": excluded["other_account_kind"],
+            "description_says": {name: said.get(name, 0) for name, _ in NOT_SHOP},
+        },
+        "payee_id_seen": {
+            "payees_listed": len(payees),
+            "all_lines_read": payee_seen["all_lines_read"],
+            "card_lines": payee_seen["card_lines"],
+            "not_card_lines_by_reason": {k: v for k, v in sorted(payee_seen.items())
+                                         if k not in ("all_lines_read", "card_lines")},
+        },
         "card_by_account_kind": {k: tally.n[f"card_{k}"] for k in sorted(CARD_ACCOUNTS)},
         "spend_shares_in": "the main currency's card spend" if main_currency else None,
         "card_in_other_currencies": total - currencies.get(main_currency, 0) if main_currency else 0,
@@ -599,24 +726,28 @@ def measure(api: Api, shops: Shops, cleaner: Cleaner, months: int, today: dt.dat
         "no_payee_no_merchant_with_place": block("unattributed_with_place", "unattributed"),
         "of_those_with_place": {
             "place_in_another_country": block("unattributed_place_other_country", "unattributed_with_place"),
-            "city_not_in_shops_files": block("unattributed_city_unknown", "unattributed_with_place"),
-            "city_found": block("unattributed_city_found", "unattributed_with_place"),
-            "city_found_by": dict(city_how),
-            "shop_candidate": block("unattributed_shop_candidate", "unattributed_with_place"),
-            "kind_only": block("unattributed_kind_only", "unattributed_with_place"),
-            "ambiguous": block("unattributed_ambiguous", "unattributed_with_place"),
-            "fuzzy_candidate_only": block("unattributed_fuzzy_candidate_only", "unattributed_with_place"),
-            "tiers": dict(tiers),
-            "kinds": dict(kinds_found.most_common()),
+            **found_blocks("stated", "", "unattributed_with_place"),
         },
         "share_of_all_card_lines_given_a_shop": {
             "count": share(tally.n["unattributed_shop_candidate"], total),
             "spend": share(tally.spend["unattributed_shop_candidate"], spend_total),
         },
+        "no_payee_no_merchant_without_place": block("unattributed_without_place", "unattributed"),
+        "of_those_without_place_city_from_description": {
+            "account_in_another_country": block("desc_unattributed_other_country", "unattributed_without_place"),
+            **found_blocks("description", "desc_", "unattributed_without_place"),
+        },
+        "share_of_all_card_lines_given_a_shop_by_description_city": {
+            "count": share(tally.n["desc_unattributed_shop_candidate"], total),
+            "spend": share(tally.spend["desc_unattributed_shop_candidate"], spend_total),
+        },
         "check_against_existing_payees": {
             "with_payee_with_place": tally.n["with_payee_with_place"],
             "city_found": tally.n["with_payee_city_found"],
-            "candidates": dict(checks),
+            "candidates": dict(checks["stated"]),
+            "with_payee_without_place": tally.n["with_payee_without_place"],
+            "city_found_in_description": tally.n["desc_with_payee_city_found"],
+            "candidates_by_description_city": dict(checks["description"]),
         },
         "sample_written": len(sample),
         "api_calls": api.calls,
