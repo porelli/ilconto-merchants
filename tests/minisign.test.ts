@@ -50,7 +50,11 @@ test('the minisign command accepts the signature', { skip: minisign ? false : 'm
     const run = spawnSync('minisign', ['-V', '-H', '-p', path.join(dir, 'key.pub'), '-m', file], { encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
     // A key minisign writes signs as ours reads it.
-    const gen = spawnSync('minisign', ['-G', '-W', '-f', '-p', path.join(dir, 'm.pub'), '-s', path.join(dir, 'm.key')], { encoding: 'utf8' });
+    // minisign 2 makes SLH-DSA keys unless asked for Ed25519 (-E), the
+    // only kind Il Conto reads; 0.x knows only Ed25519 and has no -E.
+    const help = spawnSync('minisign', ['-h'], { encoding: 'utf8' });
+    const ed25519 = /^\s*-E\b/m.test(`${help.stdout}${help.stderr}`) ? ['-E'] : [];
+    const gen = spawnSync('minisign', ['-G', ...ed25519, '-W', '-f', '-p', path.join(dir, 'm.pub'), '-s', path.join(dir, 'm.key')], { encoding: 'utf8' });
     assert.equal(gen.status, 0, gen.stderr);
     const theirs = readSecretKey(fs.readFileSync(path.join(dir, 'm.key'), 'utf8'));
     fs.writeFileSync(`${file}.minisig`, theirs.sign(fs.readFileSync(file), 'index.json', 1_800_000_000));
