@@ -15,3 +15,4 @@ builder follows (section 11).
 | [0006](0006-which-countries-a-brand-is-in.md) | Which countries a brand is in |
 | [0007](0007-from-brands-to-merchants.md) | From brands to merchants |
 | [0008](0008-versions-the-change-guard-and-the-golden-sets.md) | Versions, the change guard and the golden sets |
+| [0009](0009-publishing-on-pages-and-the-signing-key.md) | Publishing on Pages, and the signing key |

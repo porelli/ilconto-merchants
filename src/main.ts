@@ -5,12 +5,13 @@
 //       [--countries CA,US,...] [--accept-large-change] [--maxlag 5] [--pause 6500]
 //   node src/main.ts new-key <path>      writes <path>.key and <path>.pub (minisign -G -W's files)
 //   node src/main.ts verify <dir> <pub>  checks a release as Il Conto's refresh would
+//   node src/main.ts public-key <key>    prints a secret key file's public key line
 //
 // Environment: ILCONTO_BIN, the pinned Il Conto's binary (scripts/ilconto-bin.sh);
-// MERCHANTS_MINISIGN_KEY (the secret key file's text) and
-// MERCHANTS_MINISIGN_PASSWORD to sign; MERCHANTS_REPOSITORY_URL, this
-// repository's https URL (the packs' `ilconto` source); MERCHANTS_CONTACT_URL,
-// the same, for the User-Agent once published.
+// MERCHANTS_MINISIGN_KEY (the secret key file's text) and, for an
+// encrypted key, MERCHANTS_MINISIGN_PASSWORD to sign; MERCHANTS_REPOSITORY_URL,
+// this repository's https URL (the packs' `ilconto` source, default
+// REPOSITORY_URL); MERCHANTS_CONTACT_URL, the same, for the User-Agent.
 //
 // Exit codes: 0 published; 1 a check failed (nothing to publish); 3 a pack
 // was held back by the change guard (the rest is ready; the run's report
@@ -34,8 +35,8 @@ import { entities } from './sources/wikidata.ts';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const COUNTRIES = ['CA', 'US', 'AU', 'NZ', 'IT', 'FR', 'DE', 'LU', 'GB'];
-/** Until the repository is published (then MERCHANTS_REPOSITORY_URL). */
-export const UNPUBLISHED_URL = 'https://ilconto.invalid/ilconto-merchants/';
+/** This repository, public since 2026-12-11 (the packs' `ilconto` source). */
+export const REPOSITORY_URL = 'https://github.com/porelli/ilconto-merchants';
 
 const log = (line: string): void => {
   process.stderr.write(`${line}\n`);
@@ -84,7 +85,7 @@ export async function build(argv: string[]): Promise<number> {
   log(`wikidata: ${ids.length} items in ${languages.join(', ')}`);
   const wikidata = await entities(work, day, ids, languages, { log, maxlag: Number(values.maxlag), pause: Number(values.pause) });
 
-  const repositoryUrl = process.env.MERCHANTS_REPOSITORY_URL || UNPUBLISHED_URL;
+  const repositoryUrl = process.env.MERCHANTS_REPOSITORY_URL || REPOSITORY_URL;
   const { packs, report } = buildPacks({ nsi, wikidata, wikidataDay: day, mcc, lists, countries, builtAt, repositoryUrl });
   const previous = readPrevious(values.previous);
   const placed = place(packs, previous, at, values['accept-large-change']);
@@ -198,13 +199,18 @@ async function main(argv: string[]): Promise<number> {
     log(`wrote ${rest[0]}.key (secret: never commit it) and ${rest[0]}.pub`);
     return 0;
   }
+  if (command === 'public-key' && rest[0] !== undefined) {
+    // Unencrypted keys only (the workflow's, `minisign -G -W`).
+    process.stdout.write(`${readSecretKey(fs.readFileSync(rest[0], 'utf8')).publicKey}\n`);
+    return 0;
+  }
   if (command === 'verify' && rest[0] !== undefined && rest[1] !== undefined) {
     const pub = fs.readFileSync(rest[1], 'utf8').split('\n').filter((l) => l && !l.startsWith('untrusted comment:'))[0] ?? '';
     const problems = checkRelease(rest[0], pub);
     for (const p of problems) log(p);
     return problems.length === 0 ? 0 : 1;
   }
-  log('usage: node src/main.ts build --out <dir> [...] | new-key <path> | verify <dir> <key.pub>');
+  log('usage: node src/main.ts build --out <dir> [...] | new-key <path> | verify <dir> <key.pub> | public-key <key>');
   return 2;
 }
 

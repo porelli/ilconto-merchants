@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-01
+- Amended by [ADR-0009](0009-publishing-on-pages-and-the-signing-key.md) (publishing, the key's secret, no tags)
 
 ## Context
 

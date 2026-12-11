@@ -2,37 +2,48 @@
 name: Build
 
 # The weekly merchant packs (Il Conto's merchant pack design §11, ADR-0001
-# of this repository):
+# and ADR-0009 of this repository):
 #
-# - checks (every push and pull request, no secrets): typecheck, the tests,
-#   the pinned Il Conto's checker and matcher built from its pinned commit
-#   (ilconto-pin.json) and given to the tests as ILCONTO_BIN.
-# - publish (Sunday night UTC, or by hand, on main only): the whole run
-#   (scripts/build.sh): fetch NSI's pinned release, Wikidata and the MCC
-#   list; build one pack per country; Il Conto's checker and the golden
-#   sets; the change guard against the published release; sign index.json
-#   with MERCHANTS_MINISIGN_KEY; publish to GitHub Pages and tag. A pack the
-#   guard holds back keeps its published version, and the run opens an
-#   issue with the diff; a maintainer reruns it by hand with
+# - checks (every push and pull request): typecheck, the tests, and the
+#   pinned Il Conto's checker and matcher built from its pinned commit
+#   (ilconto-pin.json) and given to the tests as ILCONTO_BIN. Il Conto is
+#   private: it is checked out with the read-only deploy key
+#   ILCONTO_DEPLOY_KEY. A pull request from a fork gets no secrets: the job
+#   then says so and runs the tests that don't need Il Conto (they skip
+#   without ILCONTO_BIN).
+# - publish (Sunday 03:10 UTC, or by hand; main only): the whole run
+#   (scripts/build.sh): NSI's pinned release, Wikidata and the MCC list;
+#   one pack per country; Il Conto's checker and the golden sets; the change
+#   guard against the published release; index.json signed with
+#   MINISIGN_SECRET_KEY; the release checked as Il Conto's refresh reads it
+#   (and by the minisign command); then uploaded as the Pages artifact.
+#   A pack the guard holds back keeps its published version, and the run
+#   opens an issue with the diff; a maintainer reruns it by hand with
 #   `accept_large_change` once the change is understood.
+# - deploy: the artifact to GitHub Pages, at MERCHANTS_SITE_URL
+#   (https://porelli.github.io/ilconto-merchants/), the address Il Conto
+#   compiles in as DEFAULT_MERCHANTS_URL.
 #
-# The signing key is read only by the publish job, which runs only on main
-# and never for a pull request, in the `publish` environment (give it
-# required reviewers, so a run nobody approved can't sign). Outside
+# Publishing is automatic: the `publish` environment has no required
+# reviewers, only a deployment branch policy of main, so the signing key is
+# read only by runs on main (never for a pull request). Outside
 # collaborators' workflow runs need approval (Settings, Actions: "Require
 # approval for all outside collaborators"), as Il Conto's docs/releases.md
 # asks of repositories on self-hosted runners.
 #
 # Variables (Settings, Secrets and variables, Actions):
-# - ILCONTO_RUNNER: the runs-on labels as JSON, as Il Conto's workflows
-#   read it (default ubuntu-latest);
-# - ILCONTO_REPOSITORY: Il Conto's repository (owner/name), whose pinned
-#   commit builds the checker;
-# - MERCHANTS_SITE_URL: the Pages site's https URL (the published release
-#   read back as the previous one, the packs' `ilconto` source, and the
-#   User-Agent's contact URL).
-# Secrets: MERCHANTS_MINISIGN_KEY (the minisign secret key file's text) and
-# MERCHANTS_MINISIGN_PASSWORD.
+# - ILCONTO_REPOSITORY: Il Conto's repository (porelli/ilconto), whose
+#   pinned commit builds the checker;
+# - MERCHANTS_SITE_URL: the Pages site (the published release read back as
+#   the previous one);
+# - ILCONTO_RUNNER: the runs-on labels as JSON, as Il Conto's workflows read
+#   it (default ubuntu-latest).
+# Secrets:
+# - ILCONTO_DEPLOY_KEY: the private half of a read-only deploy key on
+#   ILCONTO_REPOSITORY;
+# - MINISIGN_SECRET_KEY: the minisign secret key file's text, an Ed25519
+#   key with no password (`minisign -G -W`, with -E on minisign 2), whose
+#   public half is minisign.pub (README, "The signing key", for rotating it).
 #
 # Actions are pinned to commits, as Il Conto's workflows pin them.
 
@@ -64,14 +75,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Il Conto's pinned commit
         id: pin
-        run: echo "commit=$(jq -r .commit ilconto-pin.json)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        env:
+          DEPLOY_KEY: ${{ secrets.ILCONTO_DEPLOY_KEY }}
+        run: |
+          echo "commit=$(jq -r .commit ilconto-pin.json)" >> "$GITHUB_OUTPUT"
+          if [ -n "$DEPLOY_KEY" ]; then
+            echo "ilconto=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No ILCONTO_DEPLOY_KEY (a pull request from a fork gets no secrets): Il Conto isn't checked out, and the tests that need its checker skip."
+          fi
+      - if: steps.pin.outputs.ilconto == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ vars.ILCONTO_REPOSITORY }}
           ref: ${{ steps.pin.outputs.commit }}
           path: .cache/ilconto-checkout
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+          ssh-key: ${{ secrets.ILCONTO_DEPLOY_KEY }}
+          persist-credentials: false
+      - if: steps.pin.outputs.ilconto == 'true'
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - if: steps.pin.outputs.ilconto == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: .cache/ilconto-checkout
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -82,6 +106,7 @@ jobs:
       - name: minisign (the tests check signatures with it too)
         run: sudo apt-get update && sudo apt-get install -y minisign
       - name: Il Conto's checker, from the pinned commit
+        if: steps.pin.outputs.ilconto == 'true'
         run: echo "ILCONTO_BIN=$(ILCONTO_REPO=.cache/ilconto-checkout scripts/ilconto-bin.sh)" >> "$GITHUB_ENV"
       - run: npm run typecheck
       - run: npm test
@@ -93,11 +118,17 @@ jobs:
     timeout-minutes: 120
     environment: publish
     permissions:
-      contents: write
+      contents: read
       issues: write
-      pages: write
-      id-token: write
     steps:
+      - name: The signing key is there
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          if [ -z "$MINISIGN_SECRET_KEY" ]; then
+            echo "::error::The secret MINISIGN_SECRET_KEY is missing (Settings, Secrets and variables, Actions): nothing is built or published. Il Conto refuses an unsigned index; see the README, \"The signing key\"."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Il Conto's pinned commit
         id: pin
@@ -107,7 +138,9 @@ jobs:
           repository: ${{ vars.ILCONTO_REPOSITORY }}
           ref: ${{ steps.pin.outputs.commit }}
           path: .cache/ilconto-checkout
-      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+          ssh-key: ${{ secrets.ILCONTO_DEPLOY_KEY }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: .cache/ilconto-checkout
@@ -116,6 +149,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: minisign (to check the signature as minisign reads it)
+        run: sudo apt-get update && sudo apt-get install -y minisign
+      - name: The key, in a file only this job reads
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+        run: |
+          key="$RUNNER_TEMP/minisign.key"
+          (umask 077 && printf '%s\n' "$MINISIGN_SECRET_KEY" > "$key")
+          chmod 600 "$key"
+          echo "MERCHANTS_MINISIGN_KEY_FILE=$key" >> "$GITHUB_ENV"
+          # It must be the key Il Conto compiles in (minisign.pub).
+          have=$(node src/main.ts public-key "$key")
+          want=$(grep -v '^untrusted comment:' minisign.pub | head -n 1)
+          if [ "$have" != "$want" ]; then
+            echo "::error::MINISIGN_SECRET_KEY isn't the secret half of minisign.pub (the key Il Conto compiles in as DEFAULT_MERCHANTS_KEY): nothing is published."
+            exit 1
+          fi
       - name: The published release, checked against the public key
         env:
           SITE: ${{ vars.MERCHANTS_SITE_URL }}
@@ -123,32 +173,49 @@ jobs:
       - name: Build, test and sign
         id: build
         env:
-          MERCHANTS_MINISIGN_KEY: ${{ secrets.MERCHANTS_MINISIGN_KEY }}
-          MERCHANTS_MINISIGN_PASSWORD: ${{ secrets.MERCHANTS_MINISIGN_PASSWORD }}
-          MERCHANTS_REPOSITORY_URL: ${{ vars.MERCHANTS_SITE_URL }}
-          MERCHANTS_CONTACT_URL: ${{ github.server_url }}/${{ github.repository }}
+          MERCHANTS_REPOSITORY_URL: https://github.com/porelli/ilconto-merchants
+          MERCHANTS_CONTACT_URL: https://github.com/porelli/ilconto-merchants
           ACCEPT: ${{ inputs.accept_large_change && '--accept-large-change' || '' }}
         run: |
-          export ILCONTO_BIN=$(ILCONTO_REPO=.cache/ilconto-checkout scripts/ilconto-bin.sh)
+          ILCONTO_BIN=$(ILCONTO_REPO=.cache/ilconto-checkout scripts/ilconto-bin.sh)
+          export ILCONTO_BIN
           set +e
-          scripts/build.sh --out release --previous previous $ACCEPT
+          scripts/build.sh --out release --previous previous ${ACCEPT:+"$ACCEPT"}
           code=$?
           set -e
           echo "code=$code" >> "$GITHUB_OUTPUT"
           # 0: ready; 3: ready, with packs held back (their published version kept).
           [ "$code" = 0 ] || [ "$code" = 3 ]
+      - name: Forget the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/minisign.key"
       - name: The release Il Conto will read
-        run: node src/main.ts verify release minisign.pub
+        run: |
+          test -f release/index.json.minisig || { echo "::error::release/ isn't signed: nothing is published."; exit 1; }
+          node src/main.ts verify release minisign.pub
+          minisign -V -H -p minisign.pub -m release/index.json -x release/index.json.minisig
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: release
-      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-      - name: Tag the release
-        run: |
-          tag="release-$(date -u +%Y-%m-%d)"
-          git tag "$tag" && git push origin "$tag" || echo "$tag exists"
       - name: An issue for packs the guard held back
         if: steps.build.outputs.code == '3'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh issue create --title "Merchant packs held back by the change guard ($(date -u +%Y-%m-%d))" --body-file release/report.md
+
+  deploy:
+    needs: publish
+    runs-on: ${{ vars.ILCONTO_RUNNER && fromJSON(vars.ILCONTO_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -63,11 +63,16 @@ change is understood).
 
 Other options: `--countries`, `--maxlag` (default 5), `--pause` (ms between
 Wikidata requests, default 6500), `--work` (the cache), `--built-at`.
+The cache is one file a day (`work/wikidata-<day>.json`, the day of
+`--built-at`) for one set of languages: a run whose `--countries` need other
+languages starts it again and replaces it, so give such a run its own
+`--work`.
 Environment: `ILCONTO_BIN`, `ILCONTO_REPO` (default `../ilconto`),
 `NODE24` (a Node 24 bin directory), `MERCHANTS_MINISIGN_KEY` or
-`MERCHANTS_MINISIGN_KEY_FILE` and `MERCHANTS_MINISIGN_PASSWORD` (signing),
-`MERCHANTS_REPOSITORY_URL` (the packs' `ilconto` source URL) and
-`MERCHANTS_CONTACT_URL` (added to the User-Agent once public).
+`MERCHANTS_MINISIGN_KEY_FILE` (signing; `MERCHANTS_MINISIGN_PASSWORD` for
+an encrypted key), `MERCHANTS_REPOSITORY_URL` (the packs' `ilconto` source
+URL, default this repository's) and `MERCHANTS_CONTACT_URL` (added to the
+User-Agent; the workflow sets both to this repository's URL).
 
 To try a release in Il Conto locally, copy `release/merchants/<cc>.json` into
 the instance's packs directory (`<packs>/merchants/<cc>.json`), or run
@@ -126,20 +131,56 @@ with the merchant id and pack version, and a made-up description.
 
 ## Publishing
 
-Nothing is published yet. To publish:
+The packs are published weekly at
+<https://porelli.github.io/ilconto-merchants/>, the address Il Conto compiles
+in (`DEFAULT_MERCHANTS_URL`, with this repository's `minisign.pub` as
+`DEFAULT_MERCHANTS_KEY`; Il Conto's ADR-1130). The workflow is
+[`.github/workflows/build.yml`](.github/workflows/build.yml) (ADR-0009):
 
-1. Create the public repository and push this one; enable GitHub Pages
-   (source: GitHub Actions) and an environment named `publish` with
-   required reviewers.
-2. Make the key on a trusted machine, encrypted: `minisign -G -p
-   minisign.pub -s merchants.key` (or `node src/main.ts new-key merchants`
-   for an unencrypted pair). Commit `minisign.pub` only. Put the secret key
-   file's text in the secret `MERCHANTS_MINISIGN_KEY` and its password in
-   `MERCHANTS_MINISIGN_PASSWORD`.
-3. Set the variables `ILCONTO_REPOSITORY` (Il Conto's `owner/name`, whose
-   pinned commit builds the checker), `MERCHANTS_SITE_URL` (the Pages URL),
-   and `ILCONTO_RUNNER` if the self-hosted pool is used.
-4. Run the workflow by hand once; check the site's `index.json`.
-5. In Il Conto, compile in the site's URL and the public key's base64 line:
-   `DEFAULT_MERCHANTS_URL` and `DEFAULT_MERCHANTS_KEY` in
-   `crates/datapacks/src/repositories.rs`.
+1. `checks`, on every push and pull request: typecheck and the tests, with
+   the pinned Il Conto's checker built from its commit (checked out with the
+   deploy key; a fork's pull request skips it with a notice).
+2. `publish`, on main, Sundays at 03:10 UTC or by hand (Actions, Build, Run
+   workflow; `accept_large_change` to let held-back packs through): stops at
+   once if `MINISIGN_SECRET_KEY` is missing; writes the key to a mode-600
+   temporary file and checks it is `minisign.pub`'s; reads back the
+   published release and verifies it; runs `scripts/build.sh` (build, Il
+   Conto's checker, the golden sets, the change guard, the signature);
+   checks the release as Il Conto reads it and with `minisign -V -H`;
+   deletes the key file; uploads `release/` as the Pages artifact, and opens
+   an issue when the guard held a pack back.
+3. `deploy`: the artifact to GitHub Pages.
+
+Any failure publishes nothing: the site keeps the last release.
+
+GitHub settings it needs: Pages built by GitHub Actions; an environment
+`publish` (deployments from main only, no required reviewers: publishing is
+automatic); the variables `ILCONTO_REPOSITORY` (`porelli/ilconto`) and
+`MERCHANTS_SITE_URL`, and `ILCONTO_RUNNER` if the self-hosted pool is used;
+the secrets `ILCONTO_DEPLOY_KEY` (a read-only deploy key on Il Conto's
+repository) and `MINISIGN_SECRET_KEY`.
+
+## The signing key
+
+`MINISIGN_SECRET_KEY` is the text of the secret key file of an Ed25519
+minisign key made without a password; its public half is `minisign.pub`
+(key id `B5AB757C83A88E86`). Never commit the secret key (`*.key` is
+ignored).
+
+To rotate it (a suspected leak, or a planned change):
+
+1. On a trusted machine: `minisign -G -E -W -p minisign.pub -s merchants.key`
+   (minisign 2 needs `-E`: its default SLH-DSA keys are a format neither
+   this repository nor Il Conto reads; minisign 0.x has no `-E` and makes
+   Ed25519 keys), or `node src/main.ts new-key merchants`.
+2. Il Conto first: set `DEFAULT_MERCHANTS_KEY` in
+   `crates/datapacks/src/repositories.rs` to the new `minisign.pub`'s second
+   line (and its test's pin), and release it. Instances trust only the key
+   they were built with, so until they upgrade they keep the packs they
+   have and refuse the newly signed index.
+3. Here: commit the new `minisign.pub`, and replace the secret
+   `MINISIGN_SECRET_KEY` with the new `merchants.key`'s whole text. The
+   publish job refuses a secret that isn't `minisign.pub`'s, so the two go
+   together. Run the workflow by hand and check the site's `index.json`.
+4. Delete `merchants.key` from the machine once the secret is set (keep an
+   offline copy only if you want to sign by hand).

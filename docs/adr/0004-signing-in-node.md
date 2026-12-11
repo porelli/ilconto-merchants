@@ -30,4 +30,5 @@ The extension already signs its catalogue in Node (its
 
 ## Consequences
 
-- No signing binary on the runner; the secret never touches a file there.
+- No signing binary on the runner. Since ADR-0009 the workflow holds the
+  secret in a mode-600 temporary file for the run, deleted after.
