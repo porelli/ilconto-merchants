@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { Merchant, Pack } from './build.ts';
-import { type Signer, verify } from './minisign.ts';
+import { publicKeyId, type Signer, verify } from './minisign.ts';
 
 export const INDEX = 'index.json';
 export const SIGNATURE = 'index.json.minisig';
@@ -187,6 +187,16 @@ export function signRelease(out: string, signer: Signer, seconds: number): void 
   const signature = signer.sign(index, INDEX, seconds);
   if (!verify(index, signature, signer.publicKey)) throw new Error('the index signature does not verify');
   fs.writeFileSync(path.join(out, SIGNATURE), signature);
+}
+
+/**
+ * What `verify` prints once the release at `dir` checked out with
+ * `publicKey`: its index, how many packs it lists, and the key's id.
+ */
+export function verifiedLine(dir: string, publicKey: string): string {
+  const parsed = JSON.parse(fs.readFileSync(path.join(dir, INDEX), 'utf8')) as { packs: IndexEntry[] };
+  const count = parsed.packs.length;
+  return `verified: index and ${count} ${count === 1 ? 'pack' : 'packs'}, key ${publicKeyId(publicKey) ?? 'unknown'}`;
 }
 
 /**

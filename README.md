@@ -80,7 +80,9 @@ the instance's packs directory (`<packs>/merchants/<cc>.json`), or run
 your own: it runs locally and sends nothing.
 
 Checking a release as Il Conto's refresh would (paths, sizes, SHA-256, the
-signature): `node src/main.ts verify release minisign.pub`.
+signature): `node src/main.ts verify release minisign.pub`. It prints the problems
+and exits 1, or prints one line and exits 0: `verified: index and 9 packs, key
+B5AB757C83A88E86`.
 
 ## The golden sets
 

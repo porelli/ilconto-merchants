@@ -4,7 +4,8 @@
 //   node src/main.ts build --out <dir> [--previous <dir>] [--work <dir>]
 //       [--countries CA,US,...] [--accept-large-change] [--maxlag 5] [--pause 6500]
 //   node src/main.ts new-key <path>      writes <path>.key and <path>.pub (minisign -G -W's files)
-//   node src/main.ts verify <dir> <pub>  checks a release as Il Conto's refresh would
+//   node src/main.ts verify <dir> <pub>  checks a release as Il Conto's refresh would; prints
+//       `verified: index and <n> packs, key <id>` when it passes
 //   node src/main.ts public-key <key>    prints a secret key file's public key line
 //
 // Environment: ILCONTO_BIN, the pinned Il Conto's binary (scripts/ilconto-bin.sh);
@@ -28,7 +29,7 @@ import { check } from './ilconto.ts';
 import { readLists } from './lists.ts';
 import { Locations } from './locations.ts';
 import { newKey, readSecretKey } from './minisign.ts';
-import { checkRelease, place, readPrevious, signRelease, writeRelease, INDEX } from './release.ts';
+import { checkRelease, place, readPrevious, signRelease, verifiedLine, writeRelease, INDEX } from './release.ts';
 import { fetchMcc, MCC_COMMIT, parseMcc } from './sources/mcc.ts';
 import { nsiDir, readNsi } from './sources/nsi.ts';
 import { entities } from './sources/wikidata.ts';
@@ -208,7 +209,9 @@ async function main(argv: string[]): Promise<number> {
     const pub = fs.readFileSync(rest[1], 'utf8').split('\n').filter((l) => l && !l.startsWith('untrusted comment:'))[0] ?? '';
     const problems = checkRelease(rest[0], pub);
     for (const p of problems) log(p);
-    return problems.length === 0 ? 0 : 1;
+    if (problems.length > 0) return 1;
+    process.stdout.write(`${verifiedLine(rest[0], pub)}\n`);
+    return 0;
   }
   log('usage: node src/main.ts build --out <dir> [...] | new-key <path> | verify <dir> <key.pub> | public-key <key>');
   return 2;

@@ -119,6 +119,13 @@ export function newKey(random: (n: number) => Buffer = crypto.randomBytes): { ke
  * of `data` by the public key `publicKey` (its base64 line), trusted
  * comment included: what Il Conto's refresh checks.
  */
+/** The key id of a public key's base64 line, as minisign prints it; `null` for a line that isn't one. */
+export function publicKeyId(publicKey: string): string | null {
+  const pk = Buffer.from(publicKey.trim(), 'base64');
+  if (pk.length !== 42 || !pk.subarray(0, 2).equals(ALG)) return null;
+  return keyIdText(pk.subarray(2, 10));
+}
+
 export function verify(data: Uint8Array, signature: string, publicKey: string): boolean {
   const pk = Buffer.from(publicKey.trim(), 'base64');
   const lines = signature.split('\n');

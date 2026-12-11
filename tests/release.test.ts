@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
 import { buildPacks, type Merchant, type Pack } from '../src/build.ts';
-import { newKey, readSecretKey } from '../src/minisign.ts';
-import { checkRelease, content, diff, guard, indexBytes, nextVersion, packBytes, place, readPrevious, signRelease, writeRelease } from '../src/release.ts';
+import { newKey, publicKeyId, readSecretKey } from '../src/minisign.ts';
+import { checkRelease, content, diff, guard, indexBytes, nextVersion, packBytes, place, readPrevious, signRelease, verifiedLine, writeRelease } from '../src/release.ts';
 import { inputs, item } from './support.ts';
 
 const m = (id: string, names = [id]): Merchant => ({ id, brand: id, names, domains: [], kinds: ['supermarket'], source: 'nsi', short: false });
@@ -83,6 +84,38 @@ test('a release: the index Il Conto reads, signed, and checked as its refresh ch
     const previous = readPrevious(out);
     assert.equal(previous.packs.get('CA')?.pack.version, '2026.12.0');
     assert.equal(readPrevious(path.join(dir, 'none')).packs.size, 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('verify prints one line when the release checks out, nothing on stdout when it does not', () => {
+  const dir = tmp();
+  try {
+    const packs = ['CA', 'US'].map((country) => {
+      const pack = { ...packOf([m('alpha')]), id: country.toLowerCase(), country, version: '2026.12.0' };
+      return { country, pack, bytes: packBytes(pack), status: 'new' as const };
+    });
+    const out = path.join(dir, 'out');
+    writeRelease(out, packs);
+    const pair = newKey();
+    const signer = readSecretKey(pair.key);
+    signRelease(out, signer, 1_800_000_000);
+    fs.writeFileSync(path.join(dir, 'key.pub'), pair.pub);
+    assert.equal(publicKeyId(pair.pub.split('\n')[1] ?? ''), signer.keyId);
+    assert.equal(publicKeyId('not a key'), null);
+    const line = `verified: index and 2 packs, key ${signer.keyId}`;
+    assert.equal(verifiedLine(out, pair.pub.split('\n')[1] ?? ''), line);
+    const main = path.join(import.meta.dirname, '..', 'src', 'main.ts');
+    const run = spawnSync(process.execPath, [main, 'verify', out, path.join(dir, 'key.pub')], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout, `${line}\n`);
+    const other = path.join(dir, 'other.pub');
+    fs.writeFileSync(other, newKey().pub);
+    const refused = spawnSync(process.execPath, [main, 'verify', out, other], { encoding: 'utf8' });
+    assert.equal(refused.status, 1);
+    assert.equal(refused.stdout, '');
+    assert.match(refused.stderr, /doesn't verify/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
